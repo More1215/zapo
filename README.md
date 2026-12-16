@@ -11,6 +11,7 @@
   <a href="https://github.com/More1215/zapo/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/More1215/zapo?style=flat-square&color=FFC53D&labelColor=151515&label=version"></a>
   <img alt="Plateformes" src="https://img.shields.io/badge/plateformes-Fire%20TV%20%C2%B7%20Android%20TV%20%C2%B7%20Android%20%C2%B7%20Windows-FFC53D?style=flat-square&labelColor=151515">
   <img alt="Android 7.1 et plus" src="https://img.shields.io/badge/Android-7.1%2B-FFC53D?style=flat-square&labelColor=151515">
+  <a href="LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-FFC53D?style=flat-square&labelColor=151515"></a>
 </p>
 
 > [!IMPORTANT]
@@ -35,6 +36,7 @@
 - [Configuration requise](#configuration-requise)
 - [Questions fréquentes](#questions-fréquentes)
 - [Développement](#développement)
+- [Licence](#licence)
 - [Mentions légales](#mentions-légales)
 
 ## Fonctionnalités
@@ -247,6 +249,15 @@ Zapo est écrit en Kotlin. Le code Xtream, réseau et DNS est partagé entre les
 Compilation, architecture, faux portail de test et choix techniques :
 **[docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md)**.
 
+## Licence
+
+Zapo est un logiciel libre, publié sous la licence **GNU GPL v3.0**. Tu peux l'utiliser, l'étudier,
+le modifier et le redistribuer, à condition que toute version redistribuée reste sous la même
+licence, avec son code source. Texte complet : [LICENSE](LICENSE).
+
+Le nom « Zapo » et son logo ne sont pas couverts par cette licence : une version modifiée doit porter
+un autre nom et un autre logo.
+
 ## Mentions légales
 
 **Contenus.** Les chaînes, programmes et films visibles sur les captures d'écran sont des exemples
@@ -261,7 +272,7 @@ usage contraire au droit d'auteur.
 les éditeurs de Xtream Codes. Fire TV, Android TV, Android et Windows sont des marques de leurs
 propriétaires respectifs, citées uniquement pour indiquer la compatibilité.
 
-**Garantie.** Zapo est fourni « tel quel », sans garantie d'aucune sorte. Les auteurs ne peuvent
+**Garantie.** Comme le prévoit la licence GPL-3.0, Zapo est fourni « tel quel », sans garantie d'aucune sorte. Les auteurs ne peuvent
 être tenus responsables d'un dommage lié à son utilisation.
 
 **Composants tiers.** Zapo utilise des logiciels libres, chacun soumis à sa propre licence :
