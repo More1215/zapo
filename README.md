@@ -79,7 +79,7 @@ Toutes les versions se trouvent dans les [Releases](https://github.com/More1215/
 | Appareil | Fichier |
 |---|---|
 | Fire TV, Android TV, téléphone ou tablette Android | `zapo.apk` |
-| PC Windows 10 / 11 (64 bits) | `zapo-windows.msi` (installateur) ou `zapo-windows.zip` (sans installation) |
+| PC Windows 10 / 11 (64 bits) | `zapo-windows.msi` |
 
 ### Fire TV / Android TV, avec Downloader (recommandé)
 
@@ -115,9 +115,6 @@ Ouvre le lien de `zapo.apk` dans le navigateur, puis autorise l'installation qua
 
 Les nouvelles versions s'installent par-dessus l'ancienne. Pour désinstaller :
 **Paramètres → Applications → Zapo → Désinstaller**.
-
-Tu préfères ne rien installer ? Télécharge `zapo-windows.zip`, décompresse-le où tu veux et lance
-`Zapo.exe`.
 
 ## Premiers pas
 
