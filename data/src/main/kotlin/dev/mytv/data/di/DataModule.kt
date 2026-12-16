@@ -27,7 +27,6 @@ import kotlinx.coroutines.SupervisorJob
 import dev.mytv.data.repository.VodRepositoryImpl
 import dev.mytv.domain.repository.VodRepository
 import dev.mytv.data.network.EncryptedDns
-import dev.mytv.data.network.KillSwitchInterceptor
 import dev.mytv.data.network.VpnMonitor
 import dev.mytv.domain.repository.NetworkGuard
 import dev.mytv.domain.repository.UpdateRepository
@@ -67,21 +66,17 @@ object DataProvidesModule {
      * sont figées : il ne fait donc jamais de requête DNS en clair.
      */
     @Provides @Singleton
-    fun provideEncryptedDns(vpn: VpnMonitor): EncryptedDns =
+    fun provideEncryptedDns(): EncryptedDns =
         EncryptedDns(
             OkHttpClient.Builder()
                 .connectTimeout(5, TimeUnit.SECONDS)
-                // Même verrou ici : les requêtes DNS elles-mêmes ne partent jamais hors VPN.
-                .addInterceptor(KillSwitchInterceptor(vpn::isBlocked))
                 .build(),
-            isBlocked = vpn::isBlocked,
+            debugLog = { if (BuildConfig.DEBUG) android.util.Log.d("MyTV-DNS", it) },
         )
 
     @Provides @Singleton
-    fun provideOkHttp(@ApplicationContext context: Context, dns: EncryptedDns, vpn: VpnMonitor): OkHttpClient =
+    fun provideOkHttp(@ApplicationContext context: Context, dns: EncryptedDns): OkHttpClient =
         OkHttpClient.Builder()
-            // EN PREMIER : sans VPN, la requête est refusée avant DNS, cache ou socket.
-            .addInterceptor(KillSwitchInterceptor(vpn::isBlocked))
             .dns(dns)
             // Valeurs pensées pour un portail lent mais vivant : on échoue vite s'il est mort.
             .connectTimeout(10, TimeUnit.SECONDS)
@@ -175,10 +170,6 @@ abstract class DataBindsModule {
     abstract fun bindUpdateRepository(impl: UpdateRepositoryImpl): UpdateRepository
 }
 
-/** Qualifie le client OkHttp sans timeout global, réservé au téléchargement du guide XMLTV. */
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class XmltvClient
 
 private val credentialsQueryRegex = Regex("(username|password)=[^&\\s]*")
 // Les URLs de flux Xtream portent les identifiants dans le chemin : /live/{user}/{pass}/123.ts

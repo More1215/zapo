@@ -33,11 +33,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import dev.mytv.ui.touch.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.OutlinedButton
+import dev.mytv.ui.touch.Surface
 import androidx.tv.material3.Text
 import dev.mytv.domain.model.BufferProfile
 import dev.mytv.domain.model.DecoderMode
@@ -47,7 +47,7 @@ import dev.mytv.ui.components.SingleLineText
 import dev.mytv.ui.theme.MyTvColors
 import dev.mytv.update.UpdateState
 
-enum class SettingsSection { PORTALS, PLAYER, PRIVACY, BACKUP, SUPPORT }
+enum class SettingsSection { PORTALS, PLAYER, BACKUP }
 
 // ======================================================================= Hub
 
@@ -64,7 +64,6 @@ fun SettingsScreen(onSection: (SettingsSection) -> Unit, updates: UpdateSettings
             modifier = Modifier.focusRequester(first),
         )
         SettingsRow("Lecteur", "Format des chaînes, mémoire tampon, décodage vidéo", { onSection(SettingsSection.PLAYER) })
-        SettingsRow("Confidentialité", "VPN exigé ou non, ce que ton fournisseur d'accès peut voir", { onSection(SettingsSection.PRIVACY) })
         SettingsRow("Sauvegarde et restauration", "Portails, favoris et reprises, via ton PC ou ton téléphone", { onSection(SettingsSection.BACKUP) })
         SettingsRow(
             title = "Mises à jour · version ${updates.currentVersion}",
@@ -80,24 +79,6 @@ fun SettingsScreen(onSection: (SettingsSection) -> Unit, updates: UpdateSettings
             },
             onClick = updates::onClick,
         )
-        SettingsRow("Support", "Aide à distance : code d'accès pour être dépanné depuis un ordinateur", { onSection(SettingsSection.SUPPORT) })
-    }
-}
-
-// ======================================================================= Support
-
-@Composable
-fun SupportScreen(onAccessCode: () -> Unit) {
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { first.tryRequestFocus() }
-    Page("Support") {
-        SettingsRow(
-            title = "Code d'accès",
-            subtitle = "Affiche un code : la personne qui t'aide voit ton écran et pilote MyTV depuis son ordinateur, même sans être chez toi",
-            onClick = onAccessCode,
-            modifier = Modifier.focusRequester(first),
-        )
-        Text("MyTV version ${dev.mytv.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium, color = MyTvColors.OnSurfaceMuted)
     }
 }
 
@@ -223,38 +204,6 @@ fun PlayerSettingsScreen(viewModel: PlayerSettingsViewModel = hiltViewModel()) {
     }
 }
 
-// ======================================================================= Confidentialité
-
-@Composable
-fun PrivacySettingsScreen(viewModel: PrivacySettingsViewModel = hiltViewModel()) {
-    val p by viewModel.protection.collectAsStateWithLifecycle()
-    val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { first.tryRequestFocus() }
-
-    Page("Confidentialité") {
-        Text(
-            if (p.vpnActive) "🔒 Un VPN est actif : ton fournisseur d'accès ne voit qu'une connexion chiffrée."
-            else "⚠ Aucun VPN actif sur cet appareil.",
-            color = if (p.vpnActive) MyTvColors.Success else MyTvColors.Error,
-        )
-        Spacer(Modifier.height(6.dp))
-        SettingsRow(
-            title = "Exiger un VPN : ${if (p.vpnRequired) "Oui" else "Non"}",
-            subtitle = if (p.vpnRequired) {
-                "Sans VPN, MyTV ne fait aucune connexion. Le plus sûr."
-            } else {
-                "MyTV se connecte même sans VPN : ton fournisseur d'accès voit les serveurs contactés."
-            },
-            onClick = viewModel::toggleRequired,
-            modifier = Modifier.focusRequester(first),
-        )
-        Text(
-            "Dans tous les cas, les adresses sont résolues en DNS chiffré et le portail passe en HTTPS dès qu'il le propose.",
-            color = MyTvColors.OnSurfaceMuted,
-        )
-    }
-}
-
 // ======================================================================= Commun
 
 @Composable
@@ -263,7 +212,7 @@ internal fun Page(title: String, scrollable: Boolean = true, content: @Composabl
         Modifier
             .fillMaxSize()
             .background(MyTvColors.Background)
-            // Défile quand le focus descend sous le bas de l'écran (ex. ligne Support).
+            // Défile quand le focus descend sous le bas de l'écran.
             .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 48.dp, vertical = 27.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -289,15 +238,14 @@ internal fun SettingsRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (highlighted) MyTvColors.SurfaceFocused else MyTvColors.Surface,
             contentColor = MyTvColors.OnBackground,
-            focusedContainerColor = MyTvColors.SurfaceFocused,
-            focusedContentColor = MyTvColors.OnBackground,
+            focusedContainerColor = MyTvColors.Accent,
+            focusedContentColor = MyTvColors.OnAccent,
         ),
-        border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(2.dp, MyTvColors.Accent))),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SingleLineText(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MyTvColors.OnSurfaceMuted, maxLines = 2)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MyTvColors.ContentMuted, maxLines = 2)
         }
     }
 }

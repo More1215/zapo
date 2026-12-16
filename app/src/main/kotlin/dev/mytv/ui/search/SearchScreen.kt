@@ -31,7 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.Surface
 import dev.mytv.domain.model.Channel
 import dev.mytv.ui.components.ChannelLogo
 import dev.mytv.ui.components.SingleLineText
@@ -152,10 +152,9 @@ private fun ChannelResult(channel: Channel, onClick: () -> Unit) {
         colors = ClickableSurfaceDefaults.colors(
             containerColor = MyTvColors.Surface,
             contentColor = MyTvColors.OnBackground,
-            focusedContainerColor = MyTvColors.SurfaceFocused,
-            focusedContentColor = MyTvColors.OnBackground,
+            focusedContainerColor = MyTvColors.Accent,
+            focusedContentColor = MyTvColors.OnAccent,
         ),
-        border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(2.dp, MyTvColors.Accent))),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -163,7 +162,7 @@ private fun ChannelResult(channel: Channel, onClick: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 SingleLineText(channel.name, style = MaterialTheme.typography.titleSmall)
-                if (channel.number > 0) Text("N° ${channel.number}", style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
+                if (channel.number > 0) Text("N° ${channel.number}", style = MaterialTheme.typography.labelMedium, color = MyTvColors.ContentMuted)
             }
         }
     }

@@ -2,6 +2,7 @@ package dev.mytv.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.tv.material3.LocalContentColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -11,21 +12,29 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
 
-/** Palette sombre, contrastes élevés pour une lecture confortable à 3 mètres. */
+/**
+ * Palette Zapo « Nuit jaune » (design/esquisses.html, direction A) : fond noir neutre, cartes
+ * anthracite, et l'élément sélectionné rempli du jaune du logo avec le texte en noir.
+ */
 object MyTvColors {
-    val Background = Color(0xFF0B0F14)
-    val Surface = Color(0xFF151B23)
-    val SurfaceFocused = Color(0xFF1F2A36)
-    val Accent = Color(0xFF2F80ED)
-    val OnBackground = Color(0xFFF2F5F8)
-    val OnSurfaceMuted = Color(0xFF9AA7B4)
+    val Background = Color(0xFF121212)
+    val Surface = Color(0xFF1E1E1E)
+    val SurfaceFocused = Color(0xFF2A2A2A)
+    val Accent = Color(0xFFFFC53D)
+    /** Texte posé sur le jaune (élément sélectionné). */
+    val OnAccent = Color(0xFF151515)
+    val OnBackground = Color(0xFFF5F3EE)
+    val OnSurfaceMuted = Color(0xFF9A9890)
+    /** Texte secondaire qui suit la couleur du contenu : reste lisible sur le jaune quand l'élément est sélectionné. */
+    val ContentMuted: Color
+        @Composable @ReadOnlyComposable get() = LocalContentColor.current.copy(alpha = 0.68f)
     val Success = Color(0xFF3DDC84)
     val Error = Color(0xFFFF6B6B)
 }
 
 private val colorScheme = darkColorScheme(
     primary = MyTvColors.Accent,
-    onPrimary = Color.White,
+    onPrimary = MyTvColors.OnAccent,
     background = MyTvColors.Background,
     onBackground = MyTvColors.OnBackground,
     surface = MyTvColors.Surface,

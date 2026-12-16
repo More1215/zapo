@@ -21,7 +21,6 @@ import dev.mytv.domain.usecase.LastChannelUseCase
 import dev.mytv.domain.usecase.ObserveActivePortalUseCase
 import dev.mytv.domain.usecase.ObserveCategoriesUseCase
 import dev.mytv.domain.usecase.ObserveChannelsUseCase
-import dev.mytv.domain.usecase.ObserveNetworkProtectionUseCase
 import dev.mytv.domain.usecase.ObservePlayerSettingsUseCase
 import dev.mytv.domain.model.PlayerSettings
 import dev.mytv.domain.usecase.ObserveNowNextUseCase
@@ -79,7 +78,6 @@ class PlaybackViewModel @Inject constructor(
     private val toggleFavorite: ToggleFavoriteUseCase,
     private val lastChannel: LastChannelUseCase,
     private val channelStats: ChannelStatsUseCase,
-    observeProtection: ObserveNetworkProtectionUseCase,
 ) : ViewModel() {
 
     private val listener = object : Player.Listener {
@@ -136,17 +134,6 @@ class PlaybackViewModel @Inject constructor(
         }
         viewModelScope.launch {
             observeSettings().collect { settings -> applySettings(settings) }
-        }
-        // Kill switch : le VPN tombe -> on coupe le flux immédiatement (en plus du blocage réseau).
-        // Au retour du VPN, l'appli repart de l'accueil : la reprise du direct se fait en revenant
-        // sur un écran Live (voir MyTvNavHost), jamais en arrière-plan.
-        viewModelScope.launch {
-            observeProtection().map { it.blocked }.distinctUntilChanged().collect { blocked ->
-                if (blocked) {
-                    loadJob?.cancel()
-                    player.stop()
-                }
-            }
         }
     }
 

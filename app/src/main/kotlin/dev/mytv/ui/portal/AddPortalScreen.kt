@@ -29,9 +29,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Button
+import dev.mytv.ui.touch.Button
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
+import dev.mytv.ui.touch.OutlinedButton
 import androidx.tv.material3.Text
 import dev.mytv.R
 import dev.mytv.ui.common.summaryLines
@@ -49,7 +49,6 @@ fun AddPortalScreen(
     /** Saisie depuis le téléphone (QR code) : bien plus rapide qu'au clavier de la télécommande. */
     onPhone: () -> Unit,
     /** Box neuve : la personne qui aide peut tout faire à distance avec le code. */
-    onRemoteHelp: () -> Unit,
     viewModel: AddPortalViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,7 +67,6 @@ fun AddPortalScreen(
         onSave = viewModel::save,
         onRestore = onRestore,
         onPhone = onPhone,
-        onRemoteHelp = onRemoteHelp,
     )
 }
 
@@ -83,7 +81,6 @@ private fun AddPortalContent(
     onSave: () -> Unit,
     onRestore: () -> Unit,
     onPhone: () -> Unit,
-    onRemoteHelp: () -> Unit,
 ) {
     val phoneFocus = remember { FocusRequester() }
     val urlFocus = remember { FocusRequester() }
@@ -122,7 +119,6 @@ private fun AddPortalContent(
             Spacer(Modifier.height(10.dp))
             OutlinedButton(onClick = onRestore) { Text(stringResource(R.string.action_restore_backup)) }
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(onClick = onRemoteHelp) { Text("🛟 Aide à distance (code d'accès)") }
             Spacer(Modifier.height(20.dp))
             StatusPanel(state.phase)
         }

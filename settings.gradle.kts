@@ -21,3 +21,5 @@ rootProject.name = "MyTV"
 include(":app")
 include(":domain")
 include(":data")
+include(":core")
+include(":desktop")

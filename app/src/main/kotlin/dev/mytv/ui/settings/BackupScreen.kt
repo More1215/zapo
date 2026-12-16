@@ -20,7 +20,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import androidx.tv.material3.Button
+import dev.mytv.ui.touch.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.mytv.backup.LocalBackupServer
@@ -73,7 +73,7 @@ class BackupViewModel @Inject constructor(
                             addEvent(text)
                             text
                         }
-                        is AppResult.Failure -> "Échec : phrase secrète incorrecte ou fichier qui n'est pas une sauvegarde MyTV.".also(::addEvent)
+                        is AppResult.Failure -> "Échec : phrase secrète incorrecte ou fichier qui n'est pas une sauvegarde Zapo.".also(::addEvent)
                     }
                 }
             },

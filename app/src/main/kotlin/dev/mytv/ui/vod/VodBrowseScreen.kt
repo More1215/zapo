@@ -39,7 +39,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
+import dev.mytv.ui.touch.OutlinedButton
 import androidx.tv.material3.Text
 import dev.mytv.domain.model.SyncState
 import dev.mytv.domain.usecase.VodKind

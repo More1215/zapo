@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8">
+<title>Zapo – esquisses</title>
+<style>
+  body{margin:0;padding:28px;background:#2b2b2b;color:#ddd;font-family:"Segoe UI",Roboto,sans-serif}
+  h1{margin:0 0 4px;font-size:22px} .intro{color:#aaa;margin:0 0 26px;font-size:14px}
+  .dir{margin-bottom:40px}
+  .dir h2{margin:0 0 4px;font-size:19px} .dir p{margin:0 0 12px;color:#aaa;font-size:13px;max-width:900px}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .cap{font-size:12px;color:#888;margin-top:5px}
+
+  /* Écran TV 16:9 (960x540 réduit à 640x360) ; tout est piloté par les variables du thème */
+  .tv{width:640px;height:360px;position:relative;overflow:hidden;border-radius:6px;
+      background:var(--bg);color:var(--text);font-size:11px;box-shadow:0 4px 20px #0006}
+  .muted{color:var(--muted)}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 0}
+  .clock{font-size:20px;font-weight:600}
+  .pill{border:1.5px solid var(--line);border-radius:99px;padding:4px 11px;font-size:10px}
+
+  /* tuiles d'accueil */
+  .tiles{display:flex;gap:10px;padding:16px 22px 0}
+  .tile{flex:1;height:72px;border-radius:var(--r);background:var(--card);display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px}
+  .tile svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .focus{background:var(--focusBg)!important;color:var(--focusText)!important;outline:var(--focusOutline);
+         outline-offset:2px;transform:scale(1.04)}
+  .sec{padding:14px 22px 6px;font-size:13px;font-weight:600}
+  .cards{display:flex;gap:10px;padding:0 22px}
+  .card{width:128px;border-radius:var(--r);background:var(--card);overflow:hidden}
+  .poster{height:62px;background:var(--poster)}
+  .card div.t{padding:6px 8px;font-size:10px}
+  .prog{height:3px;background:var(--line)} .prog i{display:block;height:3px;width:45%;background:var(--accent)}
+
+  /* Live TV */
+  .live{display:grid;grid-template-columns:120px 230px 1fr;gap:12px;padding:12px 18px;height:300px}
+  .cats div{padding:6px 8px;border-radius:8px;margin-bottom:2px}
+  .cats .on{color:var(--accent);font-weight:600}
+  .ch{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--r2);background:var(--card);margin-bottom:5px}
+  .ch b{width:18px;color:var(--muted);font-weight:500}
+  .logo{width:24px;height:18px;border-radius:4px;background:var(--line);font-size:8px;display:flex;align-items:center;justify-content:center}
+  .ch.focus .logo{background:#0002}
+  .ch.focus b{color:inherit}
+  .prev{background:#000;border-radius:var(--r2);height:118px;position:relative}
+  .live-badge{position:absolute;left:8px;top:8px;background:var(--accent);color:var(--focusText);font-weight:700;font-size:8px;padding:2px 6px;border-radius:4px}
+  .epg{margin-top:8px} .epg .now{font-size:13px;font-weight:600;margin:3px 0}
+  .bar{height:3px;border-radius:2px;background:var(--line);margin:6px 0} .bar i{display:block;height:3px;width:60%;background:var(--accent);border-radius:2px}
+
+  /* Lecteur */
+  .player{background:linear-gradient(160deg,#3a4a5a,#1b2530 60%,#0d1116)}
+  .osd{position:absolute;left:0;right:0;bottom:0;padding:40px 22px 16px;background:linear-gradient(transparent,#000d)}
+  .osd .row1{display:flex;align-items:center;gap:10px}
+  .num{font-size:20px;font-weight:700;color:var(--accent)}
+  .osd .title{font-size:16px;font-weight:600}
+  .osd .hint{margin-top:8px;font-size:9px;color:#bbb}
+  .wm{height:22px}
+</style>
+<body>
+<h1>Zapo · esquisses de design</h1>
+<p class="intro">Trois directions qui respectent le logo (jaune #FFC53D, noir, trait arrondi). Pour chacune : l'accueil, Live TV et le bandeau du lecteur.
+L'élément en jaune vif est celui sélectionné à la télécommande : c'est lui qu'on doit repérer au premier coup d'œil depuis le canapé.</p>
+<div id="out"></div>
+
+<template id="screens">
+  <div class="row">
+    <div>
+      <div class="tv">
+        <div class="top"><img class="wm" src="zapo-wordmark.svg"><div style="display:flex;gap:12px;align-items:center"><span class="pill">Réglages</span><span class="clock">20:45</span></div></div>
+        <div class="tiles">
+          <div class="tile focus"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/></svg>Live TV</div>
+          <div class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M10 9.5v6l5-3z"/></svg>Films</div>
+          <div class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="3"/><path d="M8 20h8"/></svg>Séries</div>
+          <div class="tile"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Recherche</div>
+        </div>
+        <div class="sec">Reprendre</div>
+        <div class="cards">
+          <div class="card"><div class="poster"></div><div class="prog"><i></i></div><div class="t">Le Grand Voyage<br><span class="muted">reste 52 min</span></div></div>
+          <div class="card"><div class="poster" style="filter:hue-rotate(60deg)"></div><div class="prog"><i style="width:80%"></i></div><div class="t">Nuit Blanche · S2 É4<br><span class="muted">reste 12 min</span></div></div>
+          <div class="card"><div class="poster" style="filter:hue-rotate(160deg)"></div><div class="prog"><i style="width:20%"></i></div><div class="t">Les Sommets<br><span class="muted">reste 1 h 30</span></div></div>
+          <div class="card"><div class="poster" style="filter:hue-rotate(250deg)"></div><div class="prog"><i style="width:60%"></i></div><div class="t">Moto GP TV<br><span class="muted">en direct</span></div></div>
+        </div>
+        <div class="sec">Chaînes favorites</div>
+        <div class="cards">
+          <div class="card"><div class="t">20 · Vélo Tour</div></div><div class="card"><div class="t">4 · Info Express</div></div>
+          <div class="card"><div class="t">12 · Ciné Classic</div></div><div class="card"><div class="t">31 · Jeunesse+</div></div>
+        </div>
+      </div><div class="cap">Accueil</div>
+    </div>
+    <div>
+      <div class="tv">
+        <div class="top"><span style="font-size:17px;font-weight:700">Live TV</span><span class="clock">20:45</span></div>
+        <div class="live">
+          <div class="cats muted"><div>🔍 Rechercher</div><div>★ Favoris</div><div class="on">Toutes les chaînes</div><div>Information</div><div>Sport</div><div>Cinéma</div><div>Jeunesse</div></div>
+          <div>
+            <div class="ch"><b>18</b><span class="logo">BA</span>Basket Zone</div>
+            <div class="ch"><b>19</b><span class="logo">SK</span>Ski Alpin</div>
+            <div class="ch focus"><b>20</b><span class="logo">VÉ</span>Vélo Tour</div>
+            <div class="ch"><b>21</b><span class="logo">CI</span>Ciné Classic</div>
+            <div class="ch"><b>22</b><span class="logo">CI</span>Ciné Action</div>
+            <div class="ch"><b>23</b><span class="logo">CI</span>Ciné Comédie</div>
+          </div>
+          <div>
+            <div class="prev"><span class="live-badge">EN DIRECT</span></div>
+            <div class="epg"><span class="muted">20:30 – 22:00</span><div class="now">Tour des Alpes, étape 4</div><div class="bar"><i></i></div><span class="muted">Ensuite : 22:00 Le Mag du vélo</span></div>
+          </div>
+        </div>
+      </div><div class="cap">Live TV</div>
+    </div>
+    <div>
+      <div class="tv player">
+        <div class="osd">
+          <div class="row1"><span class="num">20</span><span class="logo" style="width:34px;height:26px">VÉ</span><div><div class="title">Vélo Tour</div><span style="color:#ccc">Tour des Alpes, étape 4 · 20:30 – 22:00</span></div><span style="margin-left:auto" class="clock">20:45</span></div>
+          <div class="bar"><i></i></div>
+          <div class="hint">▲▼ Changer de chaîne · OK Liste des chaînes · ► Infos · ☰ Favori</div>
+        </div>
+      </div><div class="cap">Lecteur (bandeau)</div>
+    </div>
+  </div>
+</template>
+
+<script>
+const dirs = [
+  {name:'A · Nuit jaune', note:"Fond noir neutre, cartes gris anthracite, et l'élément sélectionné rempli de jaune avec le texte en noir, comme le logo. Très lisible de loin et le plus proche de l'icône. Ma recommandation.",
+   v:{bg:'#121212',card:'#1E1E1E',text:'#F5F3EE',muted:'#9A9890',line:'#2E2E2E',accent:'#FFC53D',focusBg:'#FFC53D',focusText:'#151515',focusOutline:'none',r:'14px',r2:'10px',poster:'linear-gradient(135deg,#5b4a2a,#2a2a2a)'}},
+  {name:'B · Contour', note:"Même fond sombre, mais la sélection est un épais contour jaune : les affiches et les logos de chaînes gardent leurs couleurs. Plus sobre, le jaune ne sert qu'à montrer où l'on est.",
+   v:{bg:'#0F0F10',card:'#1A1A1C',text:'#F2F2F2',muted:'#8E8E93',line:'#2C2C2F',accent:'#FFC53D',focusBg:'#1A1A1C',focusText:'#FFFFFF',focusOutline:'3px solid #FFC53D',r:'12px',r2:'8px',poster:'linear-gradient(135deg,#2f4a63,#1a1a1c)'}},
+  {name:'C · Chaleureux', note:"Fond brun très sombre et texte crème : plus doux pour les yeux le soir, ambiance « salon ». Sélection jaune pleine. Plus original, mais un peu moins neutre pour les affiches.",
+   v:{bg:'#17130D',card:'#241E15',text:'#FFF4DE',muted:'#B5A68A',line:'#3A3122',accent:'#FFC53D',focusBg:'#FFC53D',focusText:'#1E1608',focusOutline:'none',r:'18px',r2:'12px',poster:'linear-gradient(135deg,#6b4a1f,#241e15)'}},
+];
+const tpl = document.getElementById('screens');
+for (const d of dirs) {
+  const sec = document.createElement('div'); sec.className = 'dir';
+  sec.innerHTML = `<h2>${d.name}</h2><p>${d.note}</p>`;
+  const body = tpl.content.cloneNode(true);
+  sec.appendChild(body);
+  for (const [k,val] of Object.entries(d.v)) sec.style.setProperty('--'+k, val);
+  document.getElementById('out').appendChild(sec);
+}
+</script>
+</body></html>

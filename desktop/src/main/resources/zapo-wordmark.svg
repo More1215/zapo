@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="167" height="76" viewBox="5 56 167 76">
+<!-- « zapo » tracé à la main (aucune police) : trait arrondi, bouton lecture dans le « o ». -->
+<path d="M10,66 H36 L10,100 H36 M45,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 M79,66 V100 M91,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 M91,66 V122 M133,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0" stroke="#FFC53D" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M146,76 L146,90 L157,83 Z" fill="#FFC53D" stroke="#FFC53D" stroke-width="2" stroke-linejoin="round"/>
+</svg>

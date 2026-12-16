@@ -27,4 +27,7 @@ tools/test_streams/
 Thumbs.db
 
 # --- Claude Code (réglages locaux)
-.claude/settings.local.json
+.claude/
+
+# Windows : libmpv (123 Mo) copié localement, jamais versionné
+/desktop/resources/

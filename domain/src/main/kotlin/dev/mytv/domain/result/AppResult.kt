@@ -19,8 +19,6 @@ sealed interface AppError {
     data class AccountUnavailable(val status: String) : AppError
     /** Hôte introuvable, connexion refusée, pas de réseau. */
     data object Unreachable : AppError
-    /** Kill switch : connexion refusée par l'appli car aucun VPN n'est actif. */
-    data object VpnRequired : AppError
     /** Le serveur n'a pas répondu à temps. */
     data object Timeout : AppError
     /** Le serveur répond, mais pas comme un portail Xtream (HTML, JSON inattendu...). */

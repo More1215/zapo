@@ -95,7 +95,7 @@ class UpdateRepositoryImpl @Inject constructor(
     private fun JsonObject.string(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
 
     private companion object {
-        const val LATEST_RELEASE_API = "https://api.github.com/repos/More1215/mytv/releases/latest"
-        const val APK_NAME = "mytv.apk"
+        const val LATEST_RELEASE_API = "https://api.github.com/repos/More1215/zapo/releases/latest"
+        const val APK_NAME = "zapo.apk"
     }
 }

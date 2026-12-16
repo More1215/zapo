@@ -45,7 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.Surface
 import androidx.tv.material3.Text
 import dev.mytv.domain.model.Channel
 import dev.mytv.domain.model.EpgProgram
@@ -292,7 +292,7 @@ private fun ProgramCell(
             containerColor = if (isNow) MyTvColors.SurfaceFocused else MyTvColors.Surface,
             contentColor = MyTvColors.OnBackground,
             focusedContainerColor = MyTvColors.Accent,
-            focusedContentColor = Color.White,
+            focusedContentColor = MyTvColors.OnAccent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) {

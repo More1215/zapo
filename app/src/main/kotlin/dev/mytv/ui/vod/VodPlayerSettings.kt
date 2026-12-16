@@ -35,7 +35,7 @@ import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.Surface
 import androidx.tv.material3.Text
 import dev.mytv.player.VideoScale
 import dev.mytv.player.audioChoices
@@ -143,7 +143,7 @@ private fun PanelRow(title: String, value: String, onClick: () -> Unit, modifier
             containerColor = MyTvColors.Surface,
             contentColor = MyTvColors.OnBackground,
             focusedContainerColor = MyTvColors.Accent,
-            focusedContentColor = Color.White,
+            focusedContentColor = MyTvColors.OnAccent,
             disabledContainerColor = MyTvColors.Surface.copy(alpha = 0.5f),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),

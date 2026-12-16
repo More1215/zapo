@@ -185,7 +185,7 @@ class UpdateManager @Inject constructor(
     private companion object {
         const val AUTO_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
         const val PERMISSION_HELP =
-            "Autorise MyTV : Paramètres → Ma Fire TV → Options pour les développeurs → Installer des applis inconnues → MyTV. " +
+            "Autorise Zapo : Paramètres → Ma Fire TV → Options pour les développeurs → Installer des applis inconnues → MyTV. " +
                 "Ou utilise Downloader (code 6651995)."
     }
 }

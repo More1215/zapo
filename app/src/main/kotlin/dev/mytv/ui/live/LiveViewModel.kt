@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class PrivacyState(val vpnActive: Boolean, val vpnRequired: Boolean, val portalEncrypted: Boolean)
+data class PrivacyState(val vpnActive: Boolean)
 
 /** Liste de chaînes d'une catégorie ; null = pas encore chargée (≠ catégorie vide). */
 data class ChannelListState(val categoryId: String, val channels: List<Channel>?)
@@ -62,18 +62,10 @@ class LiveViewModel @Inject constructor(
         .map { it?.id }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Ce que le FAI peut voir : affiché en permanence en haut de l'écran. */
-    val privacy: StateFlow<PrivacyState> = combine(observeProtection(), portal) { protection, p ->
-        PrivacyState(
-            vpnActive = protection.vpnActive,
-            vpnRequired = protection.vpnRequired,
-            portalEncrypted = p?.isEncrypted == true,
-        )
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
-        PrivacyState(observeProtection().value.vpnActive, observeProtection().value.vpnRequired, false),
-    )
+    /** Indicateur « VPN actif » en haut de l'écran. */
+    val privacy: StateFlow<PrivacyState> = observeProtection()
+        .map { PrivacyState(it.vpnActive) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PrivacyState(observeProtection().value.vpnActive))
 
     val categories: StateFlow<List<Category>> = portalId.filterNotNull()
         .flatMapLatest { observeCategories(it) }

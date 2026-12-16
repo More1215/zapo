@@ -63,18 +63,20 @@ fun ChannelLogo(url: String?, name: String, size: Dp, modifier: Modifier = Modif
 /** Fine barre de progression du programme en cours. */
 @Composable
 fun ProgramProgress(progress: Float, modifier: Modifier = Modifier) {
+    // Sur un élément sélectionné (fond jaune), la barre passe en noir pour rester visible.
+    val onAccent = androidx.tv.material3.LocalContentColor.current == MyTvColors.OnAccent
     Box(
         modifier
             .fillMaxWidth()
             .height(4.dp)
             .clip(RoundedCornerShape(2.dp))
-            .background(MyTvColors.SurfaceFocused),
+            .background(if (onAccent) MyTvColors.OnAccent.copy(alpha = 0.18f) else MyTvColors.SurfaceFocused),
     ) {
         Box(
             Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .background(MyTvColors.Accent),
+                .background(if (onAccent) MyTvColors.OnAccent else MyTvColors.Accent),
         )
     }
 }

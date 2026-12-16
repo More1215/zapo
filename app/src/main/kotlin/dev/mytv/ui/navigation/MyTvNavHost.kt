@@ -32,10 +32,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mytv.domain.model.Category
 import dev.mytv.domain.model.ResumePoint
 import dev.mytv.domain.model.VodItem
-import dev.mytv.domain.repository.NetworkProtection
 import dev.mytv.domain.usecase.ObserveActivePortalUseCase
-import dev.mytv.domain.usecase.ObserveNetworkProtectionUseCase
-import dev.mytv.domain.usecase.SetVpnRequiredUseCase
 import dev.mytv.domain.usecase.UpgradePortalToHttpsUseCase
 import dev.mytv.domain.usecase.VodKind
 import dev.mytv.player.PlaybackViewModel
@@ -47,16 +44,11 @@ import dev.mytv.ui.live.LiveScreen
 import dev.mytv.ui.player.PlayerScreen
 import dev.mytv.ui.portal.AddPortalScreen
 import dev.mytv.ui.portal.PhonePortalScreen
-import dev.mytv.ui.privacy.VpnRequiredScreen
 import dev.mytv.ui.search.SearchScreen
 import dev.mytv.ui.settings.BackupScreen
 import dev.mytv.ui.settings.PlayerSettingsScreen
-import dev.mytv.ui.settings.PrivacySettingsScreen
 import dev.mytv.ui.settings.PortalsScreen
 import dev.mytv.ui.settings.SettingsScreen
-import dev.mytv.ui.settings.SupportScreen
-import dev.mytv.remote.RemoteControl
-import dev.mytv.ui.support.RemoteAccessScreen
 import dev.mytv.ui.settings.SettingsSection
 import dev.mytv.ui.theme.MyTvColors
 import dev.mytv.ui.vod.MovieDetailsScreen
@@ -87,9 +79,6 @@ private object Routes {
     const val SETTINGS_PORTALS = "settings/portals"
     const val SETTINGS_PLAYER = "settings/player"
     const val SETTINGS_BACKUP = "settings/backup"
-    const val SETTINGS_PRIVACY = "settings/privacy"
-    const val SETTINGS_SUPPORT = "settings/support"
-    const val SETTINGS_REMOTE = "settings/support/remote"
     val VOD_PLAYER = "vodplayer?" + listOf(
         VodPlayerViewModel.ARG_KEY, VodPlayerViewModel.ARG_EXT, VodPlayerViewModel.ARG_TITLE,
         VodPlayerViewModel.ARG_SUBTITLE, VodPlayerViewModel.ARG_IMAGE, VodPlayerViewModel.ARG_SERIES,
@@ -120,30 +109,19 @@ private object Routes {
 class StartViewModel @Inject constructor(
     observeActivePortal: ObserveActivePortalUseCase,
     upgradeToHttps: UpgradePortalToHttpsUseCase,
-    observeProtection: ObserveNetworkProtectionUseCase,
-    private val setVpnRequired: SetVpnRequiredUseCase,
 ) : ViewModel() {
-
-    val protection: StateFlow<NetworkProtection> = observeProtection()
-
-    /** « Continuer sans VPN » : choix explicite, mémorisé (réversible dans Réglages → Confidentialité). */
-    fun continueWithoutVpn() = setVpnRequired(false)
 
     /** null tant que la base n'a pas répondu (quelques ms), pour éviter un flash du formulaire. */
     val startRoute: StateFlow<String?> = flow {
         val portal = observeActivePortal().first()
         emit(if (portal == null) Routes.ADD_PORTAL else Routes.HOME)
         // Une fois par lancement, en arrière-plan : si le portail propose désormais HTTPS, on bascule.
-        // On attend le VPN : sans lui, le kill switch ferait échouer la tentative.
-        if (portal != null) {
-            protection.first { !it.blocked }
-            upgradeToHttps(portal)
-        }
+        if (portal != null) upgradeToHttps(portal)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }
 
 @Composable
-fun MyTvNavHost(remote: RemoteControl, startViewModel: StartViewModel = hiltViewModel()) {
+fun MyTvNavHost(startViewModel: StartViewModel = hiltViewModel()) {
     val startRoute by startViewModel.startRoute.collectAsStateWithLifecycle()
     val route = startRoute
     if (route == null) {
@@ -158,23 +136,9 @@ fun MyTvNavHost(remote: RemoteControl, startViewModel: StartViewModel = hiltView
     // Relance de la dernière chaîne : une seule fois par lancement de l'appli.
     var autoStartDone by rememberSaveable { mutableStateOf(false) }
 
-    // Kill switch : sans VPN, seul l'écran « VPN requis » existe. Les écrans de l'appli ne sont
-    // même pas composés (aucun focus ne peut s'y égarer, aucune requête ne peut être tentée).
-    // Au retour du VPN, la navigation repart de l'accueil.
-    val protection by startViewModel.protection.collectAsStateWithLifecycle()
-    if (protection.blocked) {
-        VpnRequiredScreen(onContinueWithoutVpn = startViewModel::continueWithoutVpn)
-        return
-    }
-
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val onLiveScreen = currentRoute in Routes.LIVE_ROUTES
-
-    // Touche « Accueil » de l'aide à distance : retour à l'accueil MyTV (sans quitter l'appli).
-    LaunchedEffect(Unit) {
-        remote.navigation.collect { if (it == RemoteControl.Navigation.HOME) navController.popBackStack(Routes.HOME, inclusive = false) }
-    }
 
     // Le direct ne joue que sur les écrans Live (aperçu, plein écran, guide) : en allant à
     // l'accueil ou dans les films, il est coupé (son et réseau) et repris au retour.
@@ -203,7 +167,6 @@ fun MyTvNavHost(remote: RemoteControl, startViewModel: StartViewModel = hiltView
                 onPortalSaved = { navController.restartAt(Routes.HOME) },
                 onRestore = { navController.navigate(Routes.SETTINGS_BACKUP) },
                 onPhone = { navController.navigate(Routes.PHONE_PORTAL) },
-                onRemoteHelp = { navController.navigate(Routes.SETTINGS_REMOTE) },
             )
         }
         composable(Routes.PHONE_PORTAL) {
@@ -292,8 +255,6 @@ fun MyTvNavHost(remote: RemoteControl, startViewModel: StartViewModel = hiltView
                         SettingsSection.PORTALS -> Routes.SETTINGS_PORTALS
                         SettingsSection.PLAYER -> Routes.SETTINGS_PLAYER
                         SettingsSection.BACKUP -> Routes.SETTINGS_BACKUP
-                        SettingsSection.PRIVACY -> Routes.SETTINGS_PRIVACY
-                        SettingsSection.SUPPORT -> Routes.SETTINGS_SUPPORT
                     },
                 )
             })
@@ -307,9 +268,6 @@ fun MyTvNavHost(remote: RemoteControl, startViewModel: StartViewModel = hiltView
             )
         }
         composable(Routes.SETTINGS_PLAYER) { PlayerSettingsScreen() }
-        composable(Routes.SETTINGS_PRIVACY) { PrivacySettingsScreen() }
-        composable(Routes.SETTINGS_SUPPORT) { SupportScreen(onAccessCode = { navController.navigate(Routes.SETTINGS_REMOTE) }) }
-        composable(Routes.SETTINGS_REMOTE) { RemoteAccessScreen(onClose = { navController.popBackStack() }) }
         composable(Routes.SETTINGS_BACKUP) {
             // Après une restauration, l'accueil est recréé pour relire portails, favoris et reprises ;
             // sinon simple retour (ex. installation neuve : on revient au formulaire de portail).

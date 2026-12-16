@@ -36,7 +36,7 @@ class PortalWebServer(
         /** Page autonome (aucune ressource externe), lisible sur un petit écran de téléphone. */
         val PAGE = """
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MyTV – Ajouter un portail</title>
+<title>Zapo – Ajouter un portail</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b0f14;color:#f2f5f8;max-width:560px;margin:20px auto;padding:0 16px}
 h1{font-size:22px}h2{font-size:17px;margin:4px 0 8px}section{background:#151b23;border-radius:12px;padding:14px 16px;margin:14px 0}
@@ -46,7 +46,7 @@ button{background:#2f80ed;color:#fff;font-weight:600}button:disabled{opacity:.5}
 p.small{color:#9aa7b4;font-size:14px;margin:4px 0}label{font-size:14px;color:#9aa7b4}
 #msg{white-space:pre-line;font-weight:600;font-size:17px}.ok{color:#3ecf8e}.ko{color:#ff6b6b}
 </style></head><body>
-<h1>MyTV – Ajouter un portail</h1>
+<h1>Zapo – Ajouter un portail</h1>
 <section><h2>Le plus simple : coller</h2>
 <p class="small">Colle le lien ou tout le message envoyé par ton fournisseur (lien get.php, ou « Domain / Username / Password »).</p>
 <textarea id="paste" placeholder="http://serveur:8080/get.php?username=…&amp;password=…"></textarea>

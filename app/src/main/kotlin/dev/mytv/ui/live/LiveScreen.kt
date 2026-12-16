@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -41,11 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import dev.mytv.ui.touch.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.OutlinedButton
+import dev.mytv.ui.touch.Surface
 import androidx.tv.material3.Text
 import dev.mytv.domain.model.Category
 import dev.mytv.domain.model.Channel
@@ -159,7 +160,7 @@ fun LiveScreen(
                 Clock(style = MaterialTheme.typography.headlineSmall)
             }
             Spacer(Modifier.height(4.dp))
-            PrivacyBadge(privacy.vpnActive, privacy.vpnRequired, privacy.portalEncrypted)
+            PrivacyBadge(privacy.vpnActive)
             Spacer(Modifier.height(10.dp))
             // Recherche par nom ou numéro, dans toutes les catégories.
             Surface(
@@ -174,11 +175,20 @@ fun LiveScreen(
                     containerColor = Color.Transparent,
                     focusedContainerColor = MyTvColors.Accent,
                     contentColor = MyTvColors.OnSurfaceMuted,
-                    focusedContentColor = Color.White,
+                    focusedContentColor = MyTvColors.OnAccent,
                 ),
                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
             ) {
-                Text("🔍  Rechercher", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(dev.mytv.R.drawable.ic_search),
+                        contentDescription = null,
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(androidx.tv.material3.LocalContentColor.current),
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text("Rechercher", style = MaterialTheme.typography.bodyMedium)
+                }
             }
             Spacer(Modifier.height(4.dp))
             LazyColumn(
@@ -341,23 +351,20 @@ private fun ChannelRow(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var focused by remember { mutableStateOf(false) }
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier
             .fillMaxWidth()
             .height(62.dp)
-            .onFocusChanged { if (it.isFocused) onFocused() },
+            .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = MyTvColors.Surface,
             contentColor = MyTvColors.OnBackground,
-            focusedContainerColor = MyTvColors.SurfaceFocused,
-            // Par défaut le texte focusé prend une couleur sombre, peu lisible sur notre fond.
-            focusedContentColor = MyTvColors.OnBackground,
-        ),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(2.dp, MyTvColors.Accent)),
+            focusedContainerColor = MyTvColors.Accent,
+            focusedContentColor = MyTvColors.OnAccent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
     ) {
@@ -368,7 +375,7 @@ private fun ChannelRow(
             Text(
                 channel.number.toString(),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isPlaying) MyTvColors.Accent else MyTvColors.OnSurfaceMuted,
+                color = if (isPlaying && !focused) MyTvColors.Accent else MyTvColors.ContentMuted,
                 modifier = Modifier.width(44.dp),
             )
             ChannelLogo(channel.logoUrl, channel.name, size = 42.dp)
@@ -378,14 +385,14 @@ private fun ChannelRow(
                     SingleLineText(
                         channel.name,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = if (isPlaying) MyTvColors.Accent else Color.Unspecified,
+                        color = if (isPlaying && !focused) MyTvColors.Accent else Color.Unspecified,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (channel.isFavorite) Text("  ★", color = Color(0xFFFFC94D))
+                    if (channel.isFavorite) Text("  ★", color = if (focused) Color.Unspecified else MyTvColors.Accent)
                 }
                 val current = nowNext.now
                 if (current != null) {
-                    SingleLineText(current.title, style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
+                    SingleLineText(current.title, style = MaterialTheme.typography.labelMedium, color = MyTvColors.ContentMuted)
                     Spacer(Modifier.height(3.dp))
                     ProgramProgress(current.progressAt(nowMs))
                 }

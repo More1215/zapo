@@ -48,11 +48,12 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Button
+import dev.mytv.ui.touch.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.OutlinedButton
+import dev.mytv.ui.touch.Surface
+import dev.mytv.ui.touch.tap
 import androidx.tv.material3.Text
 import dev.mytv.domain.model.Category
 import dev.mytv.domain.model.Channel
@@ -164,6 +165,8 @@ fun PlayerScreen(playback: PlaybackViewModel, onBack: () -> Unit) {
             .onFocusChanged { rootFocused = it.isFocused }
             .focusRequester(rootFocus)
             .focusable()
+            // Au doigt : appui = comme OK (liste des chaînes).
+            .tap { if (browserOpen) Unit else if (zapIndex != null) commitZap() else openBrowser() }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 if (browserOpen) {
@@ -378,7 +381,7 @@ private fun ChannelBrowser(
                         containerColor = if (selected) MyTvColors.Surface else Color.Transparent,
                         contentColor = if (selected) MyTvColors.OnBackground else MyTvColors.OnSurfaceMuted,
                         focusedContainerColor = MyTvColors.Accent,
-                        focusedContentColor = Color.White,
+                        focusedContentColor = MyTvColors.OnAccent,
                     ),
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
                 ) {
@@ -435,7 +438,7 @@ private fun ChannelBrowser(
                                 containerColor = Color.Transparent,
                                 contentColor = MyTvColors.OnBackground,
                                 focusedContainerColor = MyTvColors.Accent,
-                                focusedContentColor = Color.White,
+                                focusedContentColor = MyTvColors.OnAccent,
                             ),
                             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
                         ) {
@@ -527,7 +530,7 @@ private fun ZapList(channels: List<Channel>, selected: Int, playingId: Long?, mo
                 Text(
                     channel.number.toString(),
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (isSelected) Color.White else MyTvColors.OnSurfaceMuted,
+                    color = if (isSelected) MyTvColors.OnAccent else MyTvColors.OnSurfaceMuted,
                     modifier = Modifier.width(52.dp),
                 )
                 ChannelLogo(channel.logoUrl, channel.name, size = 36.dp)
@@ -535,7 +538,7 @@ private fun ZapList(channels: List<Channel>, selected: Int, playingId: Long?, mo
                 SingleLineText(
                     (if (channel.streamId == playingId) "▶ " else "") + channel.name,
                     style = if (isSelected) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                    color = if (isSelected) Color.White else Color(0xFFE6E9EE),
+                    color = if (isSelected) MyTvColors.OnAccent else Color(0xFFE6E9EE),
                 )
             }
         }

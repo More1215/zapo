@@ -41,11 +41,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import dev.mytv.ui.touch.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.OutlinedButton
+import dev.mytv.ui.touch.Surface
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -240,7 +240,7 @@ private fun SeasonChip(label: String, selected: Boolean, onFocused: () -> Unit) 
             containerColor = if (selected) MyTvColors.SurfaceFocused else MyTvColors.Surface,
             contentColor = if (selected) MyTvColors.OnBackground else MyTvColors.OnSurfaceMuted,
             focusedContainerColor = MyTvColors.Accent,
-            focusedContentColor = Color.White,
+            focusedContentColor = MyTvColors.OnAccent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
     ) {
@@ -257,10 +257,9 @@ private fun EpisodeRow(episode: Episode, resume: ResumePoint?, onClick: () -> Un
         colors = ClickableSurfaceDefaults.colors(
             containerColor = MyTvColors.Surface,
             contentColor = MyTvColors.OnBackground,
-            focusedContainerColor = MyTvColors.SurfaceFocused,
-            focusedContentColor = MyTvColors.OnBackground,
+            focusedContainerColor = MyTvColors.Accent,
+            focusedContentColor = MyTvColors.OnAccent,
         ),
-        border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(2.dp, MyTvColors.Accent))),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -271,11 +270,11 @@ private fun EpisodeRow(episode: Episode, resume: ResumePoint?, onClick: () -> Un
                     modifier = Modifier.weight(1f),
                 )
                 episode.durationSec?.let {
-                    Text(formatDuration(it), style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
+                    Text(formatDuration(it), style = MaterialTheme.typography.labelMedium, color = MyTvColors.ContentMuted)
                 }
             }
             episode.plot?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.labelMedium, color = MyTvColors.ContentMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (resume != null && ResumePolicy.startPosition(resume) > 0) ProgramProgress(resume.progress)
         }

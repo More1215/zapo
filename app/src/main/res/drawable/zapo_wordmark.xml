@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mot « zapo » tracé à la main (source : design/zapo-wordmark.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="167dp"
+    android:height="76dp"
+    android:viewportWidth="167"
+    android:viewportHeight="76">
+    <group android:translateX="-5" android:translateY="-56">
+      <path android:pathData="M10,66 H36 L10,100 H36 M45,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 M79,66 V100 M91,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 M91,66 V122 M133,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0" android:strokeColor="#FFFFC53D" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+      <path android:pathData="M146,76 L146,90 L157,83 Z" android:fillColor="#FFFFC53D" android:strokeColor="#FFFFC53D" android:strokeWidth="2" android:strokeLineJoin="round" />
+    </group>
+</vector>

@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bannière du launcher Android TV / Fire TV (ratio 16:9, 320x180 dp). -->
+<!-- Bannière du launcher Android TV / Fire TV (16:9). Source : design/zapo-banner.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="320dp"
     android:height="180dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
-    <path android:fillColor="#FF0B0F14" android:pathData="M0,0h320v180h-320z" />
-    <path android:fillColor="#FF2F80ED" android:pathData="M40,50h90a10,10 0,0 1,10 10v60a10,10 0,0 1,-10 10h-90a10,10 0,0 1,-10 -10v-60a10,10 0,0 1,10 -10z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M75,70l30,20l-30,20z" />
-    <!-- "MyTV" en blocs simples -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M160,70h8l10,16l10,-16h8v40h-8v-26l-10,15l-10,-15v26h-8z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M202,80h8l7,14l7,-14h8l-19,38h-8l8,-15z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M236,70h28v8h-10v32h-8v-32h-10z" />
-    <path android:fillColor="#FF2F80ED" android:pathData="M262,70h8l8,28l8,-28h8l-12,40h-8z" />
+    <path android:pathData="M0,0h320v180h-320z" android:fillColor="#FF151515" />
+    <group android:translateX="26" android:translateY="56" android:scaleX="0.63" android:scaleY="0.63">
+      <path android:pathData="M24,0 H84 A24,24 0 0 1 108,24 V84 A24,24 0 0 1 84,108 H24 A24,24 0 0 1 0,84 V24 A24,24 0 0 1 24,0 Z" android:fillColor="#FFFFC53D" />
+      <group android:translateX="54" android:translateY="54">
+      <group android:scaleX="1" android:scaleY="1">
+        <group android:translateX="-55" android:translateY="-58">
+          <path android:pathData="M32,34 H74 L36,74 H62" android:strokeColor="#FF151515" android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round" />
+          <path android:pathData="M64,64 L80,74 L64,84 Z" android:fillColor="#FF151515" android:strokeColor="#FF151515" android:strokeWidth="5" android:strokeLineJoin="round" />
+        </group>
+      </group>
+    </group>
+    </group>
+    <group android:translateX="108" android:translateY="4">
+      <path android:pathData="M10,66 H36 L10,100 H36 M45,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 M79,66 V100 M91,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 M91,66 V122 M133,83 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0" android:strokeColor="#FFFFC53D" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+      <path android:pathData="M146,76 L146,90 L157,83 Z" android:fillColor="#FFFFC53D" android:strokeColor="#FFFFC53D" android:strokeWidth="2" android:strokeLineJoin="round" />
+    </group>
 </vector>

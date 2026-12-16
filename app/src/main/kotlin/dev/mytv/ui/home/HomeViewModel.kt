@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.mytv.domain.model.Channel
 import dev.mytv.domain.model.ResumePoint
+import dev.mytv.domain.model.Category
 import dev.mytv.domain.usecase.ChannelStatsUseCase
+import dev.mytv.domain.usecase.ObserveChannelsUseCase
+import dev.mytv.domain.usecase.ToggleFavoriteUseCase
 import dev.mytv.domain.usecase.ObserveActivePortalUseCase
 import dev.mytv.domain.usecase.ObserveNetworkProtectionUseCase
 import dev.mytv.domain.usecase.ObserveResumeUseCase
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -40,6 +44,8 @@ class HomeViewModel @Inject constructor(
     observeProtection: ObserveNetworkProtectionUseCase,
     private val syncLive: SyncLiveUseCase,
     private val syncVod: SyncVodUseCase,
+    observeChannels: ObserveChannelsUseCase,
+    private val toggleFavorite: ToggleFavoriteUseCase,
 ) : ViewModel() {
 
     private val portal = observeActivePortal().stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -48,14 +54,20 @@ class HomeViewModel @Inject constructor(
         .flatMapLatest { observeResume.continueWatching(it.id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Les 2 chaînes les plus regardées (requête limitée à 2 lignes : rien de plus en mémoire). */
+    /** Les chaînes les plus regardées (requête limitée : rien de plus en mémoire). Montrées s'il n'y a aucun favori. */
     val topChannels: StateFlow<List<Channel>> = portal.filterNotNull()
-        .flatMapLatest { channelStats.mostWatched(it.id, limit = 2) }
+        .flatMapLatest { channelStats.mostWatched(it.id, limit = 8) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val privacy: StateFlow<PrivacyState> = combine(observeProtection(), portal) { p, portal ->
-        PrivacyState(p.vpnActive, p.vpnRequired, portal?.isEncrypted == true)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PrivacyState(false, true, false))
+    /** Rangée « Chaînes favorites » de l'accueil (12 au plus : une rangée, pas tout le catalogue). */
+    val favorites: StateFlow<List<Channel>> = portal.filterNotNull()
+        .flatMapLatest { observeChannels(it.id, Category.FAVORITES_ID) }
+        .map { it.take(12) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val privacy: StateFlow<PrivacyState> = observeProtection()
+        .map { PrivacyState(it.vpnActive) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PrivacyState(observeProtection().value.vpnActive))
 
     /** Nouvelle version disponible / téléchargement en cours (bandeau de l'accueil). */
     val update: StateFlow<UpdateState> = updates.state
@@ -73,7 +85,13 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Appui long dans « Accès rapide » : retire la chaîne (compteur à zéro). */
+    /** Appui long sur un favori de l'accueil : le retire des favoris. */
+    fun removeFavorite(channel: Channel) = viewModelScope.launch {
+        val id = portal.value?.id ?: return@launch
+        toggleFavorite(id, channel.streamId)
+    }
+
+    /** Appui long sur une chaîne « les plus regardées » : la retire (compteur à zéro). */
     fun removeChannel(channel: Channel) = viewModelScope.launch {
         val id = portal.value?.id ?: return@launch
         channelStats.forget(id, channel.streamId)

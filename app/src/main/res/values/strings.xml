@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MyTV</string>
+    <string name="app_name">Zapo</string>
 
     <!-- Ajouter un portail -->
     <string name="add_portal_title">Ajouter un portail</string>
@@ -34,21 +34,9 @@
     <string name="error_invalid_credentials">Nom d\'utilisateur ou mot de passe incorrect.</string>
     <string name="error_account_unavailable">Compte inutilisable (%1$s). Contacte ton fournisseur.</string>
     <string name="error_unreachable">Portail injoignable. Vérifie l\'URL et la connexion internet.</string>
-    <string name="error_vpn_required">Connexion bloquée : aucun VPN actif.</string>
-    <string name="error_backup_unreadable">Sauvegarde illisible : phrase secrète incorrecte ou fichier qui n\'est pas une sauvegarde MyTV.</string>
+    <string name="error_backup_unreadable">Sauvegarde illisible : phrase secrète incorrecte ou fichier qui n\'est pas une sauvegarde Zapo.</string>
 
     <!-- Kill switch VPN -->
-    <string name="vpn_required_title">VPN requis</string>
-    <string name="vpn_required_body">Pour que ton fournisseur d\'accès ne voie pas où tu te connectes, MyTV ne communique qu\'à travers un VPN.\n\nAucune connexion n\'est faite tant qu\'il n\'est pas actif : ni portail, ni guide, ni vidéo, ni DNS.</string>
-    <string name="vpn_required_steps">Ouvre ton application VPN sur le Fire TV, connecte-toi, puis reviens ici : MyTV reprend tout seul.</string>
-    <string name="vpn_required_waiting">En attente du VPN…</string>
-    <string name="vpn_required_quit">Quitter</string>
-    <string name="vpn_skip_button">Continuer sans VPN</string>
-    <string name="vpn_skip_title">Continuer sans VPN ?</string>
-    <string name="vpn_skip_body">Ton fournisseur d\'accès pourra voir à quels serveurs MyTV se connecte (le portail IPTV) et, si le portail n\'est pas en HTTPS, le contenu des échanges.</string>
-    <string name="vpn_skip_revert">Tu pourras réexiger le VPN à tout moment : Réglages → Confidentialité.</string>
-    <string name="vpn_skip_cancel">Annuler</string>
-    <string name="vpn_skip_confirm">Continuer sans VPN</string>
     <string name="error_timeout">Le portail ne répond pas (délai dépassé). Réessaie plus tard.</string>
     <string name="error_invalid_response">Le serveur répond, mais ce n\'est pas un portail Xtream Codes valide.</string>
     <string name="error_server">Erreur du serveur (HTTP %1$d).</string>

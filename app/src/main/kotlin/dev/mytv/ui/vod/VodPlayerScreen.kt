@@ -26,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -41,9 +43,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Button
+import dev.mytv.ui.touch.Button
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
+import dev.mytv.ui.touch.OutlinedButton
 import androidx.tv.material3.Text
 import dev.mytv.player.VideoScale
 import dev.mytv.player.VideoSurface
@@ -112,6 +114,21 @@ fun VodPlayerScreen(onBack: () -> Unit, viewModel: VodPlayerViewModel = hiltView
             }
             .focusRequester(rootFocus)
             .focusable()
+            // Au doigt : appui à gauche -10 s, à droite +30 s, au centre pause ; appui long = options.
+            .pointerInput(overlayOpen, settingsOpen) {
+                if (overlayOpen || settingsOpen) return@pointerInput
+                detectTapGestures(
+                    onTap = { o ->
+                        controlsTrigger++
+                        when {
+                            o.x < size.width / 3 -> viewModel.seekBy(-10_000)
+                            o.x > size.width * 2 / 3 -> viewModel.seekBy(30_000)
+                            else -> viewModel.togglePlayPause()
+                        }
+                    },
+                    onLongPress = { settingsOpen = true },
+                )
+            }
             .onKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown || overlayOpen || settingsOpen) return@onKeyEvent false
                 controlsTrigger++

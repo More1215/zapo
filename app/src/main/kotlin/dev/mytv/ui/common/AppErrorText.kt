@@ -22,7 +22,6 @@ fun AppError.toMessage(res: Resources): String = when (this) {
     AppError.InvalidCredentials -> res.getString(R.string.error_invalid_credentials)
     is AppError.AccountUnavailable -> res.getString(R.string.error_account_unavailable, status.lowercase())
     AppError.Unreachable -> res.getString(R.string.error_unreachable)
-    AppError.VpnRequired -> res.getString(R.string.error_vpn_required)
     AppError.BackupUnreadable -> res.getString(R.string.error_backup_unreadable)
     AppError.Timeout -> res.getString(R.string.error_timeout)
     AppError.InvalidResponse -> res.getString(R.string.error_invalid_response)

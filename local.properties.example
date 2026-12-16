@@ -9,7 +9,3 @@ sdk.dir=C\:\\Users\\TON_NOM\\AppData\\Local\\Android\\Sdk
 mytv.debug.portalUrl=http://exemple.com:8080
 mytv.debug.username=
 mytv.debug.password=
-
-# Facultatif - DEBUG uniquement : lève le kill switch VPN pour tester sur l'émulateur (qui n'a pas
-# de VPN). Sans aucun effet sur un APK release, où le VPN est toujours obligatoire.
-# mytv.debug.allowNoVpn=true

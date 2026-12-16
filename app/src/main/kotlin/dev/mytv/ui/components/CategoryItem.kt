@@ -12,7 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import dev.mytv.ui.touch.Surface
 import androidx.tv.material3.Text
 import dev.mytv.domain.model.Category
 import dev.mytv.ui.theme.MyTvColors
@@ -38,7 +38,7 @@ fun CategoryItem(
             containerColor = if (selected) MyTvColors.Surface else Color.Transparent,
             focusedContainerColor = MyTvColors.Accent,
             contentColor = if (selected) MyTvColors.OnBackground else MyTvColors.OnSurfaceMuted,
-            focusedContentColor = Color.White,
+            focusedContentColor = MyTvColors.OnAccent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) {

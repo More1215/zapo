@@ -50,7 +50,7 @@ class LocalBackupServer(
     /** Page affichée sur le PC / téléphone. Autonome (aucune ressource externe). */
     private fun page(): String = """
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MyTV – Sauvegarde</title>
+<title>Zapo – Sauvegarde</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b0f14;color:#f2f5f8;max-width:640px;margin:24px auto;padding:0 16px}
 h1{font-size:24px}section{background:#151b23;border-radius:12px;padding:16px 20px;margin:16px 0}
@@ -58,7 +58,7 @@ input,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid #2f8
 input{background:#0b0f14;color:#f2f5f8}button{background:#2f80ed;color:#fff;cursor:pointer}
 p.small{color:#9aa7b4;font-size:14px}#msg{white-space:pre-line;font-weight:600}
 </style></head><body>
-<h1>MyTV – Sauvegarde et restauration</h1>
+<h1>Zapo – Sauvegarde et restauration</h1>
 <p class="small">La sauvegarde contient les portails (mots de passe compris), favoris, reprises de lecture et réglages.
 Elle est chiffrée avec ta phrase secrète : <b>sans elle, impossible de la relire</b>. Note-la bien.</p>
 <section><h2>Télécharger une sauvegarde</h2>

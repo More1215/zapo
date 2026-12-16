@@ -1,6 +1,4 @@
-﻿import java.util.Properties
-
-// Module data : API Xtream (Retrofit/OkHttp), cache Room, préférences DataStore,
+﻿// Module data : API Xtream (Retrofit/OkHttp), cache Room, préférences DataStore,
 // chiffrement des identifiants, et implémentations des repositories du domain.
 plugins {
     alias(libs.plugins.android.library)
@@ -8,13 +6,6 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
-}
-
-/** Valeur de mytv.debug.allowNoVpn dans local.properties (fichier ignoré par git). */
-fun localAllowNoVpn(): String? {
-    val file = rootProject.file("local.properties")
-    if (!file.exists()) return null
-    return Properties().apply { file.inputStream().use { load(it) } }.getProperty("mytv.debug.allowNoVpn")
 }
 
 android {
@@ -29,17 +20,6 @@ android {
         consumerProguardFiles("consumer-rules.pro")
     }
 
-    buildTypes {
-        // Kill switch VPN : TOUJOURS actif en release, aucune option pour le désactiver.
-        // En debug, il peut être levé via local.properties (mytv.debug.allowNoVpn=true)
-        // pour tester sur l'émulateur, qui n'a pas de VPN.
-        debug {
-            buildConfigField("boolean", "REQUIRE_VPN", (localAllowNoVpn() != "true").toString())
-        }
-        release {
-            buildConfigField("boolean", "REQUIRE_VPN", "true")
-        }
-    }
 
     buildFeatures {
         buildConfig = true
@@ -63,6 +43,7 @@ room {
 
 dependencies {
     api(project(":domain"))
+    api(project(":core"))
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
