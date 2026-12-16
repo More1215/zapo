@@ -29,7 +29,21 @@ compose.desktop.application {
     jvmArgs += listOf("-Xmx192m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Xss512k", "-Djna.encoding=UTF-8")
     nativeDistributions {
         packageName = "Zapo"
-        windows { iconFile.set(layout.projectDirectory.file("icon.ico")) }
+        // Installateur .msi : installation pour l'utilisateur seul (aucun droit administrateur),
+        // raccourcis Bureau et menu Démarrer, désinstallation depuis les Paramètres Windows.
+        targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi)
+        description = "Lecteur IPTV"
+        vendor = "Zapo"
+        windows {
+            iconFile.set(layout.projectDirectory.file("icon.ico"))
+            perUserInstall = true
+            menu = true
+            menuGroup = "Zapo"
+            shortcut = true
+            dirChooser = false
+            // Ne jamais changer : c'est ce qui permet à une nouvelle version de remplacer l'ancienne.
+            upgradeUuid = "767c2218-5e99-4cb3-9971-d0d19af6a718"
+        }
         packageVersion = appVersion
         // libmpv-2.dll (lecteur vidéo), copié localement dans desktop/resources/windows-x64/ (non versionné).
         appResourcesRootDir = layout.projectDirectory.dir("resources")
