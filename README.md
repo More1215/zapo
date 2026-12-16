@@ -86,7 +86,7 @@ Toutes les versions se trouvent dans les [Releases](https://github.com/More1215/
 1. Installe l'appli **Downloader** depuis la boutique de ta box.
 2. Autorise-la à installer des applis :
    **Paramètres → Ma Fire TV → Options pour les développeurs → Installer des applis inconnues → Downloader**.
-3. Dans Downloader, saisis le code court communiqué par ton installateur, ou ce lien :
+3. Dans Downloader, saisis le code **`8105840`**, ou ce lien :
 
    ```
    https://github.com/More1215/zapo/releases/latest/download/zapo.apk
