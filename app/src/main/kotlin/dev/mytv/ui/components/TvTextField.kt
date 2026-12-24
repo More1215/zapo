@@ -1,5 +1,6 @@
 package dev.mytv.ui.components
 
+import dev.mytv.ui.common.isPortrait
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -74,6 +75,8 @@ fun TvTextField(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
+    val portrait = isPortrait()
+
     fun startEditing() {
         editing = true
         keyboard?.show()
@@ -117,6 +120,8 @@ fun TvTextField(
             .onFocusChanged {
                 focused = it.isFocused
                 if (!it.isFocused && editing) stopEditing()
+                // « Suivant » sur un clavier de téléphone : on enchaîne la saisie dans le champ suivant.
+                if (it.isFocused && !editing && portrait) startEditing()
             }
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false

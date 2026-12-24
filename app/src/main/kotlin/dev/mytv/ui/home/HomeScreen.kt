@@ -1,5 +1,7 @@
 package dev.mytv.ui.home
 
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import dev.mytv.BuildConfig
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -120,6 +122,7 @@ fun HomeScreen(
         action()
     }
 
+    val portrait = isPortrait()
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
@@ -135,7 +138,7 @@ fun HomeScreen(
             }
             .background(MyTvColors.Background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 48.dp, vertical = 27.dp),
+            .screenPadding(48.dp, 27.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -148,19 +151,34 @@ fun HomeScreen(
             }
             // En haut à droite : toujours visible, quelle que soit la longueur de l'écran.
             OutlinedButton(onClick = onChangePortal) { Text("Réglages") }
-            Spacer(Modifier.width(24.dp))
-            Clock(style = MaterialTheme.typography.displaySmall)
+            if (!portrait) { // un téléphone affiche déjà l'heure
+                Spacer(Modifier.width(24.dp))
+                Clock(style = MaterialTheme.typography.displaySmall)
+            }
         }
         Spacer(Modifier.height(20.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.focusRestorer(),
-        ) {
-            SectionTile(dev.mytv.R.drawable.ic_live, "Live TV", { onSection(HomeSection.LIVE) }, Modifier.focusRequester(liveFocus))
-            SectionTile(dev.mytv.R.drawable.ic_movies, "Films", { onSection(HomeSection.MOVIES) })
-            SectionTile(dev.mytv.R.drawable.ic_series, "Séries", { onSection(HomeSection.SERIES) })
-            SectionTile(dev.mytv.R.drawable.ic_search, "Recherche", { onSection(HomeSection.SEARCH) })
+        val tiles = listOf(
+            Triple(dev.mytv.R.drawable.ic_live, "Live TV", HomeSection.LIVE),
+            Triple(dev.mytv.R.drawable.ic_movies, "Films", HomeSection.MOVIES),
+            Triple(dev.mytv.R.drawable.ic_series, "Séries", HomeSection.SERIES),
+            Triple(dev.mytv.R.drawable.ic_search, "Recherche", HomeSection.SEARCH),
+        )
+        val gap = if (portrait) 12.dp else 20.dp
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            tiles.chunked(if (portrait) 2 else 4).forEach { line ->
+                Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.focusRestorer()) {
+                    line.forEach { (icon, label, section) ->
+                        SectionTile(
+                            icon,
+                            label,
+                            { onSection(section) },
+                            (if (portrait) Modifier.weight(1f) else Modifier)
+                                .then(if (section == HomeSection.LIVE) Modifier.focusRequester(liveFocus) else Modifier),
+                        )
+                    }
+                }
+            }
         }
 
         UpdateBanner(update, onInstall = viewModel::installUpdate)
@@ -202,7 +220,7 @@ fun HomeScreen(
             }
         }
         if (continueWatching.isNotEmpty() || rowChannels.isNotEmpty()) {
-            Text("Appui long sur OK : retirer de l'accueil", style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
+            Text(if (portrait) "Appui long : retirer de l'accueil" else "Appui long sur OK : retirer de l'accueil", style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
         } else {
             Text(
                 "Tes chaînes favorites et les films ou épisodes commencés apparaîtront ici.",
@@ -212,7 +230,7 @@ fun HomeScreen(
         }
     }
     // Version installée, discrète en bas à droite (utile au support).
-    Text(
+    if (!portrait) Text( // à la verticale, elle couvrirait les rangées (elle est aussi dans les Réglages)
         "v${BuildConfig.VERSION_NAME}",
         style = MaterialTheme.typography.labelMedium,
         color = MyTvColors.OnSurfaceMuted,

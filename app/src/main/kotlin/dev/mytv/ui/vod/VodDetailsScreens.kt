@@ -1,5 +1,10 @@
 package dev.mytv.ui.vod
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.FlowRow
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -84,43 +89,75 @@ fun MovieDetailsScreen(
                 withFrameNanos { }
                 playFocus.tryRequestFocus()
             }
-            Row(
-                Modifier
-                    .fillMaxSize()
-                    .background(MyTvColors.Background)
-                    .padding(horizontal = 48.dp, vertical = 32.dp),
-                horizontalArrangement = Arrangement.spacedBy(36.dp),
-            ) {
-                Poster(movie.posterUrl, movie.name, Modifier.width(260.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(movie.name, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        listOfNotNull(
-                            details.releaseDate?.take(4),
-                            details.genre,
-                            details.durationSec?.let(::formatDuration),
-                            movie.rating?.let { "★ %.1f".format(it) },
-                        ).joinToString("   ·   "),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MyTvColors.OnSurfaceMuted,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Button(
-                            onClick = { onPlay(movie.toVodItem(), false) },
-                            modifier = Modifier.focusRequester(playFocus),
-                        ) {
-                            Text(if (resumeAt > 0) "▶  Reprendre à ${formatPosition(resumeAt)}" else "▶  Lecture")
-                        }
-                        if (resumeAt > 0) {
-                            OutlinedButton(onClick = { onPlay(movie.toVodItem(), true) }) { Text("Depuis le début") }
-                        }
+            val portrait = isPortrait()
+            val heading = @Composable {
+                Text(
+                    movie.name,
+                    style = if (portrait) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall,
+                    maxLines = if (portrait) 4 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    listOfNotNull(
+                        details.releaseDate?.take(4),
+                        details.genre,
+                        details.durationSec?.let(::formatDuration),
+                        movie.rating?.let { "★ %.1f".format(it) },
+                    ).joinToString("   ·   "),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MyTvColors.OnSurfaceMuted,
+                )
+            }
+            val body = @Composable {
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = { onPlay(movie.toVodItem(), false) },
+                        modifier = Modifier.focusRequester(playFocus),
+                    ) {
+                        Text(if (resumeAt > 0) "▶  Reprendre à ${formatPosition(resumeAt)}" else "▶  Lecture")
                     }
-                    if (resumeAt > 0) ProgramProgress(resume!!.progress, Modifier.width(420.dp))
-                    Spacer(Modifier.height(6.dp))
-                    details.plot?.let { Text(it, style = MaterialTheme.typography.bodyLarge, maxLines = 7, overflow = TextOverflow.Ellipsis) }
-                    details.director?.let { InfoLine("Réalisation", it) }
-                    details.cast?.let { InfoLine("Avec", it) }
+                    if (resumeAt > 0) {
+                        OutlinedButton(onClick = { onPlay(movie.toVodItem(), true) }) { Text("Depuis le début") }
+                    }
+                }
+                if (resumeAt > 0) ProgramProgress(resume!!.progress, Modifier.width(420.dp))
+                Spacer(Modifier.height(6.dp))
+                details.plot?.let {
+                    Text(it, style = MaterialTheme.typography.bodyLarge, maxLines = if (portrait) Int.MAX_VALUE else 7, overflow = TextOverflow.Ellipsis)
+                }
+                details.director?.let { InfoLine("Réalisation", it) }
+                details.cast?.let { InfoLine("Avec", it) }
+            }
+
+            if (portrait) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MyTvColors.Background)
+                        .verticalScroll(rememberScrollState())
+                        .screenPadding(48.dp, 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Poster(movie.posterUrl, movie.name, Modifier.width(130.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { heading() }
+                    }
+                    body()
+                }
+            } else {
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MyTvColors.Background)
+                        .padding(horizontal = 48.dp, vertical = 32.dp),
+                    horizontalArrangement = Arrangement.spacedBy(36.dp),
+                ) {
+                    Poster(movie.posterUrl, movie.name, Modifier.width(260.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        heading()
+                        body()
+                    }
                 }
             }
         }
@@ -158,6 +195,71 @@ fun SeriesDetailsScreen(
             fun play(episode: Episode, fromStart: Boolean = false) =
                 onPlay(episode.toVodItem(series.name, series.coverUrl), fromStart)
 
+            val portrait = isPortrait()
+            val info = @Composable {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Poster(series.coverUrl, series.name, Modifier.width(120.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(series.name, style = MaterialTheme.typography.headlineSmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            listOfNotNull(details.releaseDate?.take(4), details.genre, "${details.seasons.size} saison${if (details.seasons.size > 1) "s" else ""}")
+                                .joinToString(" · "),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MyTvColors.OnSurfaceMuted,
+                        )
+                    }
+                }
+                main?.let { (episode, point) ->
+                    val resumeAt = ResumePolicy.startPosition(point)
+                    val label = "S${episode.season}E${episode.number}"
+                    Button(onClick = { play(episode) }, modifier = Modifier.focusRequester(playFocus)) {
+                        Text(if (resumeAt > 0) "▶  Reprendre $label" else "▶  Lecture $label")
+                    }
+                }
+                details.plot?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = if (portrait) Int.MAX_VALUE else 8, overflow = TextOverflow.Ellipsis) }
+                details.cast?.let { InfoLine("Avec", it) }
+            }
+            val seasons = @Composable {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(4.dp),
+                    modifier = Modifier.focusRestorer(),
+                ) {
+                    items(details.seasons, key = { it.number }) { season ->
+                        SeasonChip(
+                            label = season.name,
+                            selected = season.number == selectedSeason,
+                            // La saison s'affiche dès qu'elle reçoit le focus (pas besoin d'OK).
+                            onFocused = { viewModel.selectSeason(season.number) },
+                        )
+                    }
+                }
+            }
+            val episodeRow = @Composable { episode: Episode ->
+                EpisodeRow(
+                    episode = episode,
+                    resume = resumes[ContentKey.EpisodeKey(episode.id).storageKey],
+                    onClick = { play(episode) },
+                )
+            }
+
+            if (portrait) {
+                // Tout défile ensemble : infos, saisons puis épisodes.
+                LazyColumn(
+                    Modifier.fillMaxSize().background(MyTvColors.Background).screenPadding(40.dp, 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item(key = "info") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { info() } }
+                    if (details.seasons.isEmpty()) {
+                        item(key = "empty") { Text("Aucun épisode disponible.", color = MyTvColors.OnSurfaceMuted) }
+                    } else {
+                        item(key = "seasons") { seasons() }
+                        items(episodes, key = { it.id }) { episodeRow(it) }
+                    }
+                }
+                return
+            }
+
             Row(
                 Modifier
                     .fillMaxSize()
@@ -166,29 +268,7 @@ fun SeriesDetailsScreen(
                 horizontalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 // ------------------------------------------------ Infos série
-                Column(Modifier.width(320.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Poster(series.coverUrl, series.name, Modifier.width(120.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(series.name, style = MaterialTheme.typography.headlineSmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                listOfNotNull(details.releaseDate?.take(4), details.genre, "${details.seasons.size} saison${if (details.seasons.size > 1) "s" else ""}")
-                                    .joinToString(" · "),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MyTvColors.OnSurfaceMuted,
-                            )
-                        }
-                    }
-                    main?.let { (episode, point) ->
-                        val resumeAt = ResumePolicy.startPosition(point)
-                        val label = "S${episode.season}E${episode.number}"
-                        Button(onClick = { play(episode) }, modifier = Modifier.focusRequester(playFocus)) {
-                            Text(if (resumeAt > 0) "▶  Reprendre $label" else "▶  Lecture $label")
-                        }
-                    }
-                    details.plot?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 8, overflow = TextOverflow.Ellipsis) }
-                    details.cast?.let { InfoLine("Avec", it) }
-                }
+                Column(Modifier.width(320.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) { info() }
 
                 // ------------------------------------------------ Saisons + épisodes
                 Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -196,33 +276,14 @@ fun SeriesDetailsScreen(
                         Text("Aucun épisode disponible.", color = MyTvColors.OnSurfaceMuted)
                         return@Column
                     }
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(4.dp),
-                        modifier = Modifier.focusRestorer(),
-                    ) {
-                        items(details.seasons, key = { it.number }) { season ->
-                            SeasonChip(
-                                label = season.name,
-                                selected = season.number == selectedSeason,
-                                // La saison s'affiche dès qu'elle reçoit le focus (pas besoin d'OK).
-                                onFocused = { viewModel.selectSeason(season.number) },
-                            )
-                        }
-                    }
+                    seasons()
                     Spacer(Modifier.height(10.dp))
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(4.dp),
                         modifier = Modifier.fillMaxSize().focusRestorer(),
                     ) {
-                        items(episodes, key = { it.id }) { episode ->
-                            EpisodeRow(
-                                episode = episode,
-                                resume = resumes[ContentKey.EpisodeKey(episode.id).storageKey],
-                                onClick = { play(episode) },
-                            )
-                        }
+                        items(episodes, key = { it.id }) { episodeRow(it) }
                     }
                 }
             }
@@ -232,13 +293,14 @@ fun SeriesDetailsScreen(
 
 @Composable
 private fun SeasonChip(label: String, selected: Boolean, onFocused: () -> Unit) {
+    val yellow = selected && isPortrait() // au doigt, pas de focus pour montrer la saison choisie
     Surface(
         onClick = onFocused,
         modifier = Modifier.onFocusChanged { if (it.isFocused) onFocused() },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) MyTvColors.SurfaceFocused else MyTvColors.Surface,
-            contentColor = if (selected) MyTvColors.OnBackground else MyTvColors.OnSurfaceMuted,
+            containerColor = if (yellow) MyTvColors.Accent else if (selected) MyTvColors.SurfaceFocused else MyTvColors.Surface,
+            contentColor = if (yellow) MyTvColors.OnAccent else if (selected) MyTvColors.OnBackground else MyTvColors.OnSurfaceMuted,
             focusedContainerColor = MyTvColors.Accent,
             focusedContentColor = MyTvColors.OnAccent,
         ),

@@ -1,5 +1,6 @@
 package dev.mytv.ui.components
 
+import dev.mytv.ui.common.isPortrait
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +21,7 @@ import dev.mytv.ui.theme.MyTvColors
 /**
  * Ligne de la colonne de catégories (Live TV, films, séries). La catégorie est sélectionnée dès
  * qu'elle reçoit le focus : pas besoin d'appuyer sur OK pour voir son contenu.
+ * À la verticale, elle sert de pastille dans une rangée ; la sélection y est jaune, faute de focus.
  */
 @Composable
 fun CategoryItem(
@@ -28,6 +30,7 @@ fun CategoryItem(
     onFocused: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val portrait = isPortrait()
     Surface(
         onClick = onFocused,
         modifier = modifier
@@ -35,9 +38,17 @@ fun CategoryItem(
             .onFocusChanged { if (it.isFocused) onFocused() },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) MyTvColors.Surface else Color.Transparent,
+            containerColor = when {
+                portrait && selected -> MyTvColors.Accent
+                portrait || selected -> MyTvColors.Surface
+                else -> Color.Transparent
+            },
             focusedContainerColor = MyTvColors.Accent,
-            contentColor = if (selected) MyTvColors.OnBackground else MyTvColors.OnSurfaceMuted,
+            contentColor = when {
+                portrait && selected -> MyTvColors.OnAccent
+                selected -> MyTvColors.OnBackground
+                else -> MyTvColors.OnSurfaceMuted
+            },
             focusedContentColor = MyTvColors.OnAccent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),

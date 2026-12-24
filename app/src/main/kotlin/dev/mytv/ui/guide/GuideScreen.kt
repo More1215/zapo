@@ -1,5 +1,8 @@
 package dev.mytv.ui.guide
 
+import dev.mytv.ui.touch.OutlinedButton
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,6 +67,7 @@ import dev.mytv.ui.theme.MyTvColors
 
 private val ROW_HEIGHT = 54.dp
 private val CHANNEL_COLUMN = 210.dp
+private val CHANNEL_COLUMN_PORTRAIT = 104.dp
 
 /** Programme focusé, ou case « pas d'info » d'une chaîne (program == null). */
 private data class GuideFocus(val channel: Channel, val program: EpgProgram?)
@@ -90,7 +94,11 @@ fun GuideScreen(
 
     val rows = state.rows
     val windowStart = state.windowStartMs
-    val windowEnd = windowStart + WINDOW_MS
+    // Écran étroit : fenêtre d'une heure et demie, sinon les cases sont illisibles.
+    val portrait = isPortrait()
+    val windowMs = if (portrait) 3 * HALF_HOUR_MS else WINDOW_MS
+    val windowEnd = windowStart + windowMs
+    val channelColumn = if (portrait) CHANNEL_COLUMN_PORTRAIT else CHANNEL_COLUMN
 
     // Focus initial : la chaîne en lecture (sinon la première), sur le programme en cours.
     LaunchedEffect(rows) {
@@ -107,10 +115,10 @@ fun GuideScreen(
         Modifier
             .fillMaxSize()
             .background(MyTvColors.Background)
-            .padding(horizontal = 32.dp, vertical = 20.dp),
+            .screenPadding(32.dp, 20.dp),
     ) {
         // ------------------------------------------------ En-tête : programme focusé
-        Row(Modifier.fillMaxWidth().height(96.dp)) {
+        Row(Modifier.fillMaxWidth().height(if (portrait) 48.dp else 96.dp)) {
             Column(Modifier.weight(1f)) {
                 Text("Guide TV · ${state.categoryName}", style = MaterialTheme.typography.labelLarge, color = MyTvColors.OnSurfaceMuted)
                 val program = focused?.program
@@ -128,15 +136,23 @@ fun GuideScreen(
                     Text(focused?.channel?.name ?: "", style = MaterialTheme.typography.headlineSmall)
                 }
             }
-            Clock(style = MaterialTheme.typography.headlineSmall)
+            if (portrait) {
+                // Au doigt, pas de flèches gauche/droite : ces boutons font défiler les heures.
+                val pad = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                OutlinedButton(onClick = { viewModel.shiftWindow(-1) }, contentPadding = pad) { Text("◀") }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { viewModel.shiftWindow(+1) }, contentPadding = pad) { Text("▶") }
+            } else {
+                Clock(style = MaterialTheme.typography.headlineSmall)
+            }
         }
 
         // ------------------------------------------------ Règle horaire
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val gridWidth = maxWidth - CHANNEL_COLUMN
-            val dpPerMs = gridWidth / WINDOW_MS.toFloat()
+            val gridWidth = maxWidth - channelColumn
+            val dpPerMs = gridWidth / windowMs.toFloat()
             Row(Modifier.fillMaxWidth().height(28.dp)) {
-                Text(dayLabel(windowStart), modifier = Modifier.width(CHANNEL_COLUMN), style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
+                Text(dayLabel(windowStart), modifier = Modifier.width(channelColumn), style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
                 Box(Modifier.width(gridWidth)) {
                     var t = windowStart
                     while (t < windowEnd) {
@@ -156,8 +172,8 @@ fun GuideScreen(
             rows == null -> Text("Chargement du guide…", color = MyTvColors.OnSurfaceMuted)
             rows.isEmpty() -> Text("Aucune chaîne dans cette catégorie.", color = MyTvColors.OnSurfaceMuted)
             else -> BoxWithConstraints(Modifier.fillMaxSize()) {
-                val gridWidth = maxWidth - CHANNEL_COLUMN
-                val dpPerMs = gridWidth / WINDOW_MS.toFloat()
+                val gridWidth = maxWidth - channelColumn
+                val dpPerMs = gridWidth / windowMs.toFloat()
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().focusRestorer(),
@@ -171,6 +187,7 @@ fun GuideScreen(
                             windowEnd = windowEnd,
                             nowMs = now,
                             gridWidth = gridWidth,
+                            channelColumn = channelColumn,
                             dpPerMs = dpPerMs,
                             initialFocus = if (index == initialRow) initialFocus else null,
                             onFocused = { focused = GuideFocus(row.channel, it) },
@@ -186,7 +203,7 @@ fun GuideScreen(
                 if (now in windowStart until windowEnd) {
                     Box(
                         Modifier
-                            .offset(x = CHANNEL_COLUMN + dpPerMs * (now - windowStart).toFloat())
+                            .offset(x = channelColumn + dpPerMs * (now - windowStart).toFloat())
                             .width(2.dp)
                             .fillMaxHeight()
                             .background(MyTvColors.Error),
@@ -205,6 +222,7 @@ private fun GuideRowView(
     windowEnd: Long,
     nowMs: Long,
     gridWidth: Dp,
+    channelColumn: Dp,
     dpPerMs: Dp,
     initialFocus: FocusRequester?,
     onFocused: (EpgProgram?) -> Unit,
@@ -213,10 +231,10 @@ private fun GuideRowView(
 ) {
     Row(Modifier.fillMaxWidth().height(ROW_HEIGHT).padding(vertical = 2.dp)) {
         Row(
-            Modifier.width(CHANNEL_COLUMN).fillMaxHeight().padding(end = 8.dp),
+            Modifier.width(channelColumn).fillMaxHeight().padding(end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(channel.number.toString(), modifier = Modifier.width(40.dp), style = MaterialTheme.typography.labelLarge, color = MyTvColors.OnSurfaceMuted)
+            if (!isPortrait()) Text(channel.number.toString(), modifier = Modifier.width(40.dp), style = MaterialTheme.typography.labelLarge, color = MyTvColors.OnSurfaceMuted)
             ChannelLogo(channel.logoUrl, channel.name, size = 34.dp)
             Spacer(Modifier.width(8.dp))
             SingleLineText(channel.name, style = MaterialTheme.typography.bodyMedium)

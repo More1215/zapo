@@ -1,5 +1,7 @@
 package dev.mytv.ui.settings
 
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -132,7 +134,7 @@ fun PortalsScreen(
         }
 
         state.confirmDelete?.let { portal ->
-            Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(Color(0xCC000000)).padding(16.dp), contentAlignment = Alignment.Center) {
                 Column(
                     Modifier
                         .width(620.dp)
@@ -168,7 +170,7 @@ fun PlayerSettingsScreen(viewModel: PlayerSettingsViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { first.tryRequestFocus() }
 
     Page("Lecteur") {
-        Text("OK fait défiler les choix. Les changements s'appliquent tout de suite.", color = MyTvColors.OnSurfaceMuted)
+        Text("${if (isPortrait()) "Touche une ligne pour changer." else "OK fait défiler les choix."} Les changements s'appliquent tout de suite.", color = MyTvColors.OnSurfaceMuted)
         Spacer(Modifier.height(6.dp))
         SettingsRow(
             title = "Format des chaînes : ${s.liveFormat.label}",
@@ -214,7 +216,7 @@ internal fun Page(title: String, scrollable: Boolean = true, content: @Composabl
             .background(MyTvColors.Background)
             // Défile quand le focus descend sous le bas de l'écran.
             .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-            .padding(horizontal = 48.dp, vertical = 27.dp),
+            .screenPadding(48.dp, 27.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(title, style = MaterialTheme.typography.displaySmall)
@@ -244,8 +246,14 @@ internal fun SettingsRow(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SingleLineText(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MyTvColors.ContentMuted, maxLines = 2)
+            if (isPortrait()) {
+                // Écran étroit : le titre porte la valeur choisie, il ne doit pas être coupé.
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle.replace("OK pour", "Touche pour"), style = MaterialTheme.typography.bodyMedium, color = MyTvColors.ContentMuted)
+            } else {
+                SingleLineText(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MyTvColors.ContentMuted, maxLines = 2)
+            }
         }
     }
 }

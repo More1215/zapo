@@ -1,5 +1,13 @@
 package dev.mytv.ui.navigation
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsets
+import dev.mytv.domain.model.Channel
+import dev.mytv.MainActivity
+import dev.mytv.ui.common.isPortrait
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -88,6 +96,9 @@ private object Routes {
     /** Écrans où le direct doit jouer (aperçu ou plein écran). Ailleurs, il est coupé. */
     val LIVE_ROUTES = setOf(LIVE, PLAYER, GUIDE)
 
+    /** Lecteurs plein écran : horizontaux et sans barres système sur téléphone. */
+    val FULLSCREEN_ROUTES = setOf(PLAYER, VOD_PLAYER)
+
     fun guide(categoryId: String) = "guide/${Uri.encode(categoryId)}"
     fun vodBrowse(kind: VodKind) = "vod/${if (kind == VodKind.SERIES) "series" else "movies"}"
     fun details(kind: VodKind, id: Long) = if (kind == VodKind.SERIES) "series/$id" else "movie/$id"
@@ -150,8 +161,24 @@ fun MyTvNavHost(startViewModel: StartViewModel = hiltViewModel()) {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { playback.onAppStopped() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { if (onLiveScreen) playback.onAppStarted() }
 
+    val fullscreen = currentRoute in Routes.FULLSCREEN_ROUTES
+    LaunchedEffect(fullscreen) { (activity as? MainActivity)?.setFullscreen(fullscreen) }
+
+    val portrait = isPortrait()
+    // Retour ramène à la liste des chaînes, puis à l'accueil. À la verticale, la liste affiche déjà
+    // la vidéo en haut : pas de passage par le plein écran.
+    fun openChannel(channel: Channel, categoryId: String) {
+        navController.navigate(Routes.LIVE)
+        if (!portrait) navController.navigate(Routes.PLAYER)
+        playback.play(channel, categoryId)
+    }
+
     NavHost(
         navController = navController,
+        // Téléphone : rien sous la barre d'état ni l'encoche (marges nulles sur TV).
+        modifier = if (fullscreen) Modifier else Modifier
+            .background(MyTvColors.Background)
+            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
         startDestination = route,
         // Pas d'animation entre écrans : les fondus de la navigation appliquent une transparence
         // que la SurfaceView vidéo ne supporte pas (elle « perce » alors tout l'écran en noir).
@@ -180,10 +207,7 @@ fun MyTvNavHost(startViewModel: StartViewModel = hiltViewModel()) {
                 if (autoStartDone) return@LaunchedEffect
                 autoStartDone = true
                 val last = playback.lastWatched() ?: return@LaunchedEffect
-                // Accueil -> Live -> plein écran : Retour ramène à la liste des chaînes, puis à l'accueil.
-                navController.navigate(Routes.LIVE)
-                navController.navigate(Routes.PLAYER)
-                playback.play(last.first, last.second)
+                openChannel(last.first, last.second)
             }
             HomeScreen(
                 onSection = { section ->
@@ -198,11 +222,8 @@ fun MyTvNavHost(startViewModel: StartViewModel = hiltViewModel()) {
                 },
                 onResume = { point -> navController.openResume(point) },
                 onPlayChannel = { channel ->
-                    // Même chemin que la relance au démarrage : Retour ramène à la liste, puis à l'accueil.
                     // Zapping dans la catégorie de la chaîne (et non « Toutes », bien plus lourde).
-                    navController.navigate(Routes.LIVE)
-                    navController.navigate(Routes.PLAYER)
-                    playback.play(channel, channel.categoryId ?: Category.ALL_ID)
+                    openChannel(channel, channel.categoryId ?: Category.ALL_ID)
                 },
                 onChangePortal = { navController.navigate(Routes.SETTINGS) },
             )
@@ -226,7 +247,7 @@ fun MyTvNavHost(startViewModel: StartViewModel = hiltViewModel()) {
             GuideScreen(
                 playback = playback,
                 onOpenPlayer = {
-                    navController.navigate(Routes.PLAYER) {
+                    if (portrait) navController.popBackStack(Routes.LIVE, inclusive = false) else navController.navigate(Routes.PLAYER) {
                         // Retour depuis le lecteur ramène à la liste, pas au guide.
                         popUpTo(Routes.LIVE)
                     }
@@ -278,12 +299,7 @@ fun MyTvNavHost(startViewModel: StartViewModel = hiltViewModel()) {
         composable(Routes.SEARCH, arguments = listOf(navArgument("channels") { type = NavType.BoolType; defaultValue = false })) {
             SearchScreen(
                 onOpen = { kind, id -> navController.navigate(Routes.details(kind, id)) },
-                onPlayChannel = { channel ->
-                    // Comme depuis l'accueil : Retour ramène à la liste des chaînes.
-                    navController.navigate(Routes.LIVE)
-                    navController.navigate(Routes.PLAYER)
-                    playback.play(channel, channel.categoryId ?: Category.ALL_ID)
-                },
+                onPlayChannel = { channel -> openChannel(channel, channel.categoryId ?: Category.ALL_ID) },
             )
         }
         composable(

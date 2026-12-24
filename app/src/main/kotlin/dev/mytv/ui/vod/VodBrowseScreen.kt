@@ -1,5 +1,8 @@
 package dev.mytv.ui.vod
 
+import androidx.compose.foundation.lazy.LazyRow
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -91,6 +94,88 @@ fun VodBrowseScreen(
     BackHandler(enabled = gridHasFocus) { selectedCategoryFocus.tryRequestFocus() }
 
     val isMovies = viewModel.kind == VodKind.MOVIES
+    val portrait = isPortrait()
+    // Grille d'affiches, commune aux deux orientations.
+    val grid = @Composable { modifier: Modifier ->
+        Column(modifier) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    categories.firstOrNull { it.id == selected }?.name.orEmpty(),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                count?.let { n ->
+                    val noun = if (isMovies) "film" else "série"
+                    Text("$n $noun${if (n > 1) "s" else ""}", style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
+                }
+            }
+            when (val s = sync) {
+                SyncState.Running -> Text("Synchronisation en cours…", style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
+                is SyncState.Failed -> Text(
+                    "Mise à jour impossible : ${s.error.toMessage()}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MyTvColors.Error,
+                    maxLines = 1,
+                )
+                SyncState.Idle -> Unit
+            }
+            Spacer(Modifier.height(8.dp))
+            when {
+                !hasItems && (loading || sync == SyncState.Running) ->
+                    Message(if (isMovies) "Chargement des films…" else "Chargement des séries…")
+                !hasItems -> Message("Rien dans cette catégorie.")
+                else -> LazyVerticalGrid(
+                    columns = if (portrait) GridCells.Adaptive(104.dp) else GridCells.Fixed(5),
+                    state = gridState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .focusRestorer()
+                        .onFocusChanged { gridHasFocus = it.hasFocus },
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    // Marge pour que l'agrandissement de l'affiche focusée ne soit pas rogné.
+                    contentPadding = PaddingValues(8.dp),
+                ) {
+                    items(count = posters.itemCount, key = posters.itemKey { it.id }) { index ->
+                        val item = posters[index]
+                        val mod = if (index == 0) Modifier.focusRequester(firstItemFocus) else Modifier
+                        if (item == null) {
+                            // Emplacement pas encore lu (défilement rapide) : case vide mais
+                            // focalisable, pour que le D-pad continue de défiler sans blocage.
+                            PosterCard(title = "", imageUrl = null, onClick = {}, modifier = mod)
+                        } else {
+                            PosterCard(
+                                title = item.title,
+                                imageUrl = item.imageUrl,
+                                progress = item.progress,
+                                onClick = { onOpen(viewModel.kind, item.id) },
+                                modifier = mod,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (portrait) {
+        Column(Modifier.fillMaxSize().background(MyTvColors.Background).screenPadding(32.dp, 20.dp)) {
+            val pad = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(if (isMovies) "Films" else "Séries", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                OutlinedButton(onClick = onSearch, contentPadding = pad) { Text("Rechercher") }
+                OutlinedButton(onClick = viewModel::refresh, contentPadding = pad) { Text("Actualiser") }
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+                itemsIndexed(categories, key = { _, c -> c.id }) { _, category ->
+                    CategoryItem(category, selected = category.id == selected, onFocused = { viewModel.onCategoryFocused(category.id) })
+                }
+            }
+            grid(Modifier.weight(1f))
+        }
+        return
+    }
+
     Row(
         Modifier
             .fillMaxSize()
@@ -126,65 +211,7 @@ fun VodBrowseScreen(
 
         Spacer(Modifier.width(20.dp))
 
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    categories.firstOrNull { it.id == selected }?.name.orEmpty(),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                count?.let { n ->
-                    val noun = if (isMovies) "film" else "série"
-                    Text("$n $noun${if (n > 1) "s" else ""}", style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
-                }
-            }
-            when (val s = sync) {
-                SyncState.Running -> Text("Synchronisation en cours…", style = MaterialTheme.typography.labelMedium, color = MyTvColors.OnSurfaceMuted)
-                is SyncState.Failed -> Text(
-                    "Mise à jour impossible : ${s.error.toMessage()}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MyTvColors.Error,
-                    maxLines = 1,
-                )
-                SyncState.Idle -> Unit
-            }
-            Spacer(Modifier.height(8.dp))
-            when {
-                !hasItems && (loading || sync == SyncState.Running) ->
-                    Message(if (isMovies) "Chargement des films…" else "Chargement des séries…")
-                !hasItems -> Message("Rien dans cette catégorie.")
-                else -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(5),
-                    state = gridState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .focusRestorer()
-                        .onFocusChanged { gridHasFocus = it.hasFocus },
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    // Marge pour que l'agrandissement de l'affiche focusée ne soit pas rogné.
-                    contentPadding = PaddingValues(8.dp),
-                ) {
-                    items(count = posters.itemCount, key = posters.itemKey { it.id }) { index ->
-                        val item = posters[index]
-                        val mod = if (index == 0) Modifier.focusRequester(firstItemFocus) else Modifier
-                        if (item == null) {
-                            // Emplacement pas encore lu (défilement rapide) : case vide mais
-                            // focalisable, pour que le D-pad continue de défiler sans blocage.
-                            PosterCard(title = "", imageUrl = null, onClick = {}, modifier = mod)
-                        } else {
-                            PosterCard(
-                                title = item.title,
-                                imageUrl = item.imageUrl,
-                                progress = item.progress,
-                                onClick = { onOpen(viewModel.kind, item.id) },
-                                modifier = mod,
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        grid(Modifier.weight(1f).fillMaxHeight())
     }
 }
 

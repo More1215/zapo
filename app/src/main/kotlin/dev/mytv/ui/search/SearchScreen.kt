@@ -1,5 +1,7 @@
 package dev.mytv.ui.search
 
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,7 +62,7 @@ fun SearchScreen(
         Modifier
             .fillMaxSize()
             .background(MyTvColors.Background)
-            .padding(horizontal = 48.dp, vertical = 27.dp),
+            .screenPadding(48.dp, 27.dp),
     ) {
         Text(if (viewModel.channelsOnly) "Rechercher une chaîne" else "Recherche", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
@@ -68,7 +70,7 @@ fun SearchScreen(
             label = if (viewModel.channelsOnly) "Nom ou numéro de la chaîne" else "Chaîne, film ou série",
             value = query,
             onValueChange = viewModel::onQueryChange,
-            placeholder = "Appuie sur OK pour écrire",
+            placeholder = if (isPortrait()) "Touche ici pour écrire" else "Appuie sur OK pour écrire",
             imeAction = ImeAction.Search,
             focusRequester = fieldFocus,
             modifier = Modifier.width(620.dp),

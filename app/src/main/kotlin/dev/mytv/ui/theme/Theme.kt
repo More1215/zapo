@@ -1,5 +1,6 @@
 package dev.mytv.ui.theme
 
+import dev.mytv.ui.common.isPortrait
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -56,9 +57,20 @@ private val typography = Typography(
     labelMedium = TextStyle(fontSize = 14.sp),
 )
 
+// Téléphone tenu à la verticale : lu de près et écran étroit, tailles habituelles d'un mobile.
+private val portraitTypography = Typography(
+    displaySmall = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.SemiBold),
+    headlineSmall = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+    bodyLarge = TextStyle(fontSize = 16.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp),
+    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
+    labelMedium = TextStyle(fontSize = 12.sp),
+)
+
 @Composable
 fun MyTvTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colorScheme, typography = typography) {
+    MaterialTheme(colorScheme = colorScheme, typography = if (isPortrait()) portraitTypography else typography) {
         // Hors d'une Surface, le Text TV hérite d'un LocalContentColor noir par défaut :
         // on fixe la couleur de texte de base pour tout l'arbre.
         CompositionLocalProvider(LocalContentColor provides MyTvColors.OnBackground, content = content)

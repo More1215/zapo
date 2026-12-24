@@ -1,5 +1,10 @@
 package dev.mytv.ui.portal
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.FlowRow
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -97,6 +102,85 @@ private fun AddPortalContent(
         if (state.phase is Phase.Tested) saveFocus.requestFocus()
     }
 
+    val form = @Composable {
+        TvTextField(
+            label = stringResource(R.string.field_url),
+            value = state.url,
+            onValueChange = onUrlChange,
+            placeholder = stringResource(R.string.field_url_hint),
+            keyboardType = KeyboardType.Uri,
+            focusRequester = urlFocus,
+            onImeAction = { userFocus.requestFocus() },
+        )
+        TvTextField(
+            label = stringResource(R.string.field_username),
+            value = state.username,
+            onValueChange = onUsernameChange,
+            placeholder = stringResource(R.string.field_empty),
+            focusRequester = userFocus,
+            onImeAction = { passFocus.requestFocus() },
+        )
+        TvTextField(
+            label = stringResource(R.string.field_password),
+            value = state.password,
+            onValueChange = onPasswordChange,
+            placeholder = stringResource(R.string.field_empty),
+            isPassword = true,
+            imeAction = ImeAction.Done,
+            focusRequester = passFocus,
+        )
+        TvTextField(
+            label = stringResource(R.string.field_name),
+            value = state.name,
+            onValueChange = onNameChange,
+            placeholder = stringResource(R.string.field_name_hint),
+            imeAction = ImeAction.Done,
+            // Sans cela, Bas choisit le bouton le plus proche géométriquement (« Enregistrer ») :
+            // on impose un ordre prévisible, le premier bouton de la rangée.
+            modifier = Modifier.focusProperties { down = testFocus },
+        )
+        Spacer(Modifier.height(6.dp))
+        // FlowRow : les deux boutons passent l'un sous l'autre si l'écran est étroit.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                onClick = onTest,
+                enabled = state.canSubmit,
+                modifier = Modifier.focusRequester(testFocus),
+            ) {
+                Text(stringResource(R.string.action_test))
+            }
+            Button(
+                onClick = onSave,
+                enabled = state.canSubmit,
+                modifier = Modifier.focusRequester(saveFocus),
+            ) {
+                Text(stringResource(R.string.action_save))
+            }
+        }
+    }
+
+    if (isPortrait()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(MyTvColors.Background)
+                .verticalScroll(rememberScrollState())
+                .screenPadding(48.dp, 27.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(stringResource(R.string.add_portal_title), style = MaterialTheme.typography.displaySmall)
+            Text(
+                stringResource(R.string.add_portal_subtitle),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MyTvColors.OnSurfaceMuted,
+            )
+            form()
+            StatusPanel(state.phase)
+            OutlinedButton(onClick = onRestore) { Text(stringResource(R.string.action_restore_backup)) }
+        }
+        return
+    }
+
     Row(
         modifier = Modifier
             .fillMaxSize()
@@ -106,7 +190,7 @@ private fun AddPortalContent(
         horizontalArrangement = Arrangement.spacedBy(40.dp),
     ) {
         // --- Colonne gauche : titre, état, et accès à la restauration d'une sauvegarde
-        Column(Modifier.weight(0.42f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+        Column(Modifier.weight(0.42f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
             Text(stringResource(R.string.add_portal_title), style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.height(12.dp))
             Text(
@@ -125,62 +209,10 @@ private fun AddPortalContent(
 
         // --- Colonne droite : formulaire. focusGroup() garde la navigation D-pad dans le formulaire.
         Column(
-            modifier = Modifier.weight(0.58f).fillMaxHeight().focusGroup(),
+            modifier = Modifier.weight(0.58f).fillMaxHeight().verticalScroll(rememberScrollState()).focusGroup(),
             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
         ) {
-            TvTextField(
-                label = stringResource(R.string.field_url),
-                value = state.url,
-                onValueChange = onUrlChange,
-                placeholder = stringResource(R.string.field_url_hint),
-                keyboardType = KeyboardType.Uri,
-                focusRequester = urlFocus,
-                onImeAction = { userFocus.requestFocus() },
-            )
-            TvTextField(
-                label = stringResource(R.string.field_username),
-                value = state.username,
-                onValueChange = onUsernameChange,
-                placeholder = stringResource(R.string.field_empty),
-                focusRequester = userFocus,
-                onImeAction = { passFocus.requestFocus() },
-            )
-            TvTextField(
-                label = stringResource(R.string.field_password),
-                value = state.password,
-                onValueChange = onPasswordChange,
-                placeholder = stringResource(R.string.field_empty),
-                isPassword = true,
-                imeAction = ImeAction.Done,
-                focusRequester = passFocus,
-            )
-            TvTextField(
-                label = stringResource(R.string.field_name),
-                value = state.name,
-                onValueChange = onNameChange,
-                placeholder = stringResource(R.string.field_name_hint),
-                imeAction = ImeAction.Done,
-                // Sans cela, Bas choisit le bouton le plus proche géométriquement (« Enregistrer ») :
-                // on impose un ordre prévisible, le premier bouton de la rangée.
-                modifier = Modifier.focusProperties { down = testFocus },
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedButton(
-                    onClick = onTest,
-                    enabled = state.canSubmit,
-                    modifier = Modifier.focusRequester(testFocus),
-                ) {
-                    Text(stringResource(R.string.action_test))
-                }
-                Button(
-                    onClick = onSave,
-                    enabled = state.canSubmit,
-                    modifier = Modifier.focusRequester(saveFocus),
-                ) {
-                    Text(stringResource(R.string.action_save))
-                }
-            }
+            form()
         }
     }
 }

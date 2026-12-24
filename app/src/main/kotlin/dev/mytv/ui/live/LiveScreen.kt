@@ -1,5 +1,10 @@
 package dev.mytv.ui.live
 
+import dev.mytv.ui.touch.tap
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.LazyRow
+import dev.mytv.ui.common.screenPadding
+import dev.mytv.ui.common.isPortrait
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -147,6 +152,122 @@ fun LiveScreen(
     BackHandler(enabled = listHasFocus) { selectedCategoryFocus.tryRequestFocus() }
     BackHandler(enabled = recentHasFocus) { searchFocus.tryRequestFocus() }
 
+    val portrait = isPortrait()
+    // Liste des chaînes, commune aux deux orientations. À la verticale, la chaîne choisie joue en
+    // haut de l'écran ; sinon elle s'ouvre en plein écran.
+    val channelPane = @Composable { modifier: Modifier ->
+        Column(modifier) {
+            val categoryName = if (showRecent) "Dernières recherches" else categories.firstOrNull { it.id == selectedCategoryId }?.name.orEmpty()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(categoryName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                channels?.takeIf { !showRecent }?.let {
+                    Text(
+                        if (it.size > 1) "${it.size} chaînes" else "${it.size} chaîne",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MyTvColors.OnSurfaceMuted,
+                    )
+                }
+            }
+            SyncBanner(sync, onRetry = viewModel::refresh)
+            Spacer(Modifier.height(8.dp))
+
+            when {
+                showRecent && recentChannels.isEmpty() ->
+                    CenteredMessage("Aucune recherche récente.\nOK sur « Rechercher » pour trouver une chaîne par son nom ou son numéro.")
+                showRecent -> LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { recentHasFocus = it.hasFocus },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                ) {
+                    itemsIndexed(recentChannels, key = { _, c -> "r${c.streamId}" }) { _, channel ->
+                        ChannelRow(
+                            channel = channel,
+                            nowNext = channel.epgChannelId?.let { nowNext[it] } ?: NowNext.EMPTY,
+                            nowMs = now,
+                            isPlaying = channel.streamId == playingId,
+                            onFocused = { focusedChannel = channel },
+                            onClick = {
+                                playback.play(channel, channel.categoryId ?: Category.ALL_ID)
+                                if (!portrait) onOpenPlayer()
+                            },
+                            onLongClick = { viewModel.toggleFavorite(channel) },
+                            modifier = Modifier.focusProperties { left = searchFocus },
+                        )
+                    }
+                }
+                channels == null || (channels.isEmpty() && sync == SyncState.Running) ->
+                    CenteredMessage("Chargement des chaînes…")
+                channels.isEmpty() && selectedCategoryId == Category.FAVORITES_ID ->
+                    CenteredMessage("Aucun favori pour l'instant.\nAppui long sur OK sur une chaîne pour l'ajouter.")
+                channels.isEmpty() -> CenteredMessage("Aucune chaîne dans cette catégorie.")
+                else -> LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRestorer()
+                        .onFocusChanged { listHasFocus = it.hasFocus },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                ) {
+                    itemsIndexed(channels, key = { _, c -> c.streamId }) { index, channel ->
+                        ChannelRow(
+                            channel = channel,
+                            nowNext = channel.epgChannelId?.let { nowNext[it] } ?: NowNext.EMPTY,
+                            nowMs = now,
+                            isPlaying = channel.streamId == playingId,
+                            onFocused = { focusedChannel = channel },
+                            onClick = {
+                                playback.play(channel, channelList!!.categoryId)
+                                if (!portrait) onOpenPlayer()
+                            },
+                            onLongClick = { viewModel.toggleFavorite(channel) },
+                            // ◀ revient toujours sur la catégorie affichée, pas sur celle alignée à l'écran.
+                            modifier = (if (index == targetChannelIndex) Modifier.focusRequester(targetChannelFocus) else Modifier)
+                                .focusProperties { left = selectedCategoryFocus },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                if (portrait) "Appui long : favori  ·  Touche la vidéo : plein écran" else "OK : regarder  ·  Appui long : favori",
+                maxLines = 1,
+                style = MaterialTheme.typography.labelMedium,
+                color = MyTvColors.OnSurfaceMuted,
+            )
+        }
+    }
+
+    if (portrait) {
+        Column(Modifier.fillMaxSize().background(MyTvColors.Background).screenPadding(32.dp, 20.dp)) {
+            playbackState.channel?.let { channel ->
+                val player by playback.playerFlow.collectAsStateWithLifecycle()
+                VideoSurface(player, Modifier.fillMaxWidth().aspectRatio(16f / 9f).tap(onClick = onOpenPlayer), embedded = true)
+                Spacer(Modifier.height(8.dp))
+                SingleLineText("▶ ${channel.number}  ${channel.name}", style = MaterialTheme.typography.titleMedium, color = MyTvColors.Accent)
+                playbackState.nowNext.now?.let {
+                    SingleLineText("${it.timeRange()}  ${it.title}", style = MaterialTheme.typography.bodyMedium, color = MyTvColors.OnSurfaceMuted)
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            val pad = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onSearch, contentPadding = pad) { Text("Rechercher", maxLines = 1) }
+                OutlinedButton(onClick = { selectedCategoryId?.let(onOpenGuide) }, contentPadding = pad) { Text("Guide", maxLines = 1) }
+                OutlinedButton(onClick = viewModel::refresh, contentPadding = pad) { Text("Actualiser", maxLines = 1) }
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+                itemsIndexed(categories, key = { _, c -> c.id }) { _, category ->
+                    CategoryItem(category, selected = category.id == selectedCategoryId, onFocused = { viewModel.onCategoryFocused(category.id) })
+                }
+            }
+            channelPane(Modifier.weight(1f))
+        }
+        return
+    }
+
     Row(
         Modifier
             .fillMaxSize()
@@ -215,89 +336,7 @@ fun LiveScreen(
 
         Spacer(Modifier.width(20.dp))
 
-        // ------------------------------------------------------------ Chaînes
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            val categoryName = if (showRecent) "Dernières recherches" else categories.firstOrNull { it.id == selectedCategoryId }?.name.orEmpty()
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(categoryName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                channels?.takeIf { !showRecent }?.let {
-                    Text(
-                        if (it.size > 1) "${it.size} chaînes" else "${it.size} chaîne",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MyTvColors.OnSurfaceMuted,
-                    )
-                }
-            }
-            SyncBanner(sync, onRetry = viewModel::refresh)
-            Spacer(Modifier.height(8.dp))
-
-            when {
-                showRecent && recentChannels.isEmpty() ->
-                    CenteredMessage("Aucune recherche récente.\nOK sur « Rechercher » pour trouver une chaîne par son nom ou son numéro.")
-                showRecent -> LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .onFocusChanged { recentHasFocus = it.hasFocus },
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                ) {
-                    itemsIndexed(recentChannels, key = { _, c -> "r${c.streamId}" }) { _, channel ->
-                        ChannelRow(
-                            channel = channel,
-                            nowNext = channel.epgChannelId?.let { nowNext[it] } ?: NowNext.EMPTY,
-                            nowMs = now,
-                            isPlaying = channel.streamId == playingId,
-                            onFocused = { focusedChannel = channel },
-                            onClick = {
-                                playback.play(channel, channel.categoryId ?: Category.ALL_ID)
-                                onOpenPlayer()
-                            },
-                            onLongClick = { viewModel.toggleFavorite(channel) },
-                            modifier = Modifier.focusProperties { left = searchFocus },
-                        )
-                    }
-                }
-                channels == null || (channels.isEmpty() && sync == SyncState.Running) ->
-                    CenteredMessage("Chargement des chaînes…")
-                channels.isEmpty() && selectedCategoryId == Category.FAVORITES_ID ->
-                    CenteredMessage("Aucun favori pour l'instant.\nAppui long sur OK sur une chaîne pour l'ajouter.")
-                channels.isEmpty() -> CenteredMessage("Aucune chaîne dans cette catégorie.")
-                else -> LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRestorer()
-                        .onFocusChanged { listHasFocus = it.hasFocus },
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                ) {
-                    itemsIndexed(channels, key = { _, c -> c.streamId }) { index, channel ->
-                        ChannelRow(
-                            channel = channel,
-                            nowNext = channel.epgChannelId?.let { nowNext[it] } ?: NowNext.EMPTY,
-                            nowMs = now,
-                            isPlaying = channel.streamId == playingId,
-                            onFocused = { focusedChannel = channel },
-                            onClick = {
-                                playback.play(channel, channelList!!.categoryId)
-                                onOpenPlayer()
-                            },
-                            onLongClick = { viewModel.toggleFavorite(channel) },
-                            // ◀ revient toujours sur la catégorie affichée, pas sur celle alignée à l'écran.
-                            modifier = (if (index == targetChannelIndex) Modifier.focusRequester(targetChannelFocus) else Modifier)
-                                .focusProperties { left = selectedCategoryFocus },
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "OK : regarder  ·  Appui long : favori",
-                maxLines = 1,
-                style = MaterialTheme.typography.labelMedium,
-                color = MyTvColors.OnSurfaceMuted,
-            )
-        }
+        channelPane(Modifier.weight(1f).fillMaxHeight())
 
         Spacer(Modifier.width(20.dp))
 

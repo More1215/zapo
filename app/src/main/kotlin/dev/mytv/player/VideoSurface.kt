@@ -1,5 +1,9 @@
 package dev.mytv.player
 
+import androidx.compose.ui.keepScreenOn
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +43,7 @@ fun VideoSurface(
     scale: VideoScale = VideoScale.FIT,
 ) {
     val aspect = remember { mutableFloatStateOf(16f / 9f) }
+    var playing by remember(player) { mutableStateOf(player.isPlaying) }
     DisposableEffect(player) {
         fun update(size: VideoSize) {
             if (size.width > 0 && size.height > 0) {
@@ -48,11 +53,14 @@ fun VideoSurface(
         update(player.videoSize)
         val listener = object : Player.Listener {
             override fun onVideoSizeChanged(videoSize: VideoSize) = update(videoSize)
+            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
         }
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
-    BoxWithConstraints(modifier.background(Color.Black).clipToBounds(), contentAlignment = Alignment.Center) {
+    // Sans keepScreenOn, un téléphone met son écran en veille au milieu de la lecture.
+    val awake = if (playing) Modifier.keepScreenOn() else Modifier
+    BoxWithConstraints(modifier.then(awake).background(Color.Black).clipToBounds(), contentAlignment = Alignment.Center) {
         val surfaceModifier = when (scale) {
             VideoScale.FIT -> Modifier.aspectRatio(aspect.floatValue)
             VideoScale.STRETCH -> Modifier.fillMaxSize()
